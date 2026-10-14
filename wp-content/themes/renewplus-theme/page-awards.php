@@ -21,16 +21,15 @@ $ico = function ($n) { return '<svg class="ico"><use href="#i-' . $n . '" /></sv
     <p class="pg-hero-copy"><?php echo esc_html($copy); ?></p>
   </div>
 </section>
-<?php if (renewplus_awards_stats_enabled($page_id)): ?>
-  <section class="ab-stats">
-      <div class="inner ab-stats-grid aw-stats"><?php $stat_icons = array('award', 'users', 'pin', 'star'); for ($i = 1; $i <= 4; $i++):
-          $stat = $split(renewplus_awards_stats_value($page_id, 'stat_' . $i)); ?>
-              <div><i class="ico-wrap" aria-hidden="true"><?php if ($stat_icons[$i - 1] === 'star') : ?><svg class="ico" viewBox="0 0 24 24"><path d="m12 3 2.75 5.58 6.16.9-4.46 4.35 1.05 6.14L12 17.08 6.5 19.97l1.05-6.14L3.1 9.48l6.16-.9Z"/></svg><?php else : ?><svg class="ico"><use href="#i-<?php echo esc_attr($stat_icons[$i - 1]); ?>"/></svg><?php endif; ?></i><strong><?php echo esc_html($stat[0]); ?></strong><span><?php echo esc_html($stat[1]); ?></span></div>
-          <?php endfor; ?>
-      </div>
-  </section><?php endif; ?>
 <section class="section pg-sec">
   <div class="inner">
+<?php if (renewplus_awards_stats_enabled($page_id)): ?>
+      <div class="ab-stats-grid aw-stats aw-stats--in reveal"><?php $stat_icons = array('award', 'users', 'pin', 'star'); for ($i = 1; $i <= 4; $i++):
+          $stat = $split(renewplus_awards_stats_value($page_id, 'stat_' . $i)); $num = preg_match('/^(\d[\d,]*)(.*)$/', trim($stat[0]), $m) ? ' data-count="' . (int) str_replace(',', '', $m[1]) . '"' . ($m[2] !== '' ? ' data-suffix="' . esc_attr($m[2]) . '"' : '') : ''; ?>
+              <div><i class="ico-wrap" aria-hidden="true"><?php if ($stat_icons[$i - 1] === 'star') : ?><svg class="ico" viewBox="0 0 24 24"><path d="m12 3 2.75 5.58 6.16.9-4.46 4.35 1.05 6.14L12 17.08 6.5 19.97l1.05-6.14L3.1 9.48l6.16-.9Z"/></svg><?php else : ?><svg class="ico"><use href="#i-<?php echo esc_attr($stat_icons[$i - 1]); ?>"/></svg><?php endif; ?></i><strong<?php echo $num; ?>><?php echo esc_html($stat[0]); ?></strong><span><?php echo esc_html($stat[1]); ?></span></div>
+          <?php endfor; ?>
+      </div>
+  <?php endif; ?>
     <div class="center-heading reveal"><p class="eyebrow">ALL AWARDS</p><h2 class="h-md">Our awards &amp; recognition</h2></div>
     <?php while (have_posts()) : the_post(); the_content(); endwhile; ?>
   </div>

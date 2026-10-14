@@ -145,7 +145,8 @@ body.page {
   left: 0;
   right: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, .88);
+  background: #fff;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .7), 0 4px 16px rgba(20, 70, 130, .06);
   backdrop-filter: blur(14px)
 }
 
@@ -230,7 +231,7 @@ body.page {
 .hero {
   position: relative;
   height: calc(var(--p)*420);
-  background: linear-gradient(180deg, #fafdfe, #f6fbfe)
+  background: linear-gradient(180deg, #fffef6, #fff8d8)
 }
 
 .hero-photo {
@@ -413,7 +414,7 @@ body.page {
 .bk-submit.is-loading{color:transparent!important;position:relative;pointer-events:none}.bk-submit.is-loading:after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-10px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:renewplus-spin .7s linear infinite}@keyframes renewplus-spin{to{transform:rotate(360deg)}}
 .treatments {
   padding: calc(var(--p)*31) 0 calc(var(--p)*4);
-  background: linear-gradient(180deg, #f3faff 0, #fafdff 100%)
+  background: linear-gradient(180deg, #f5f6f8 0, #dee2e7 100%)
 }
 
 .treatments .section-heading {
@@ -601,7 +602,7 @@ body.page {
 /* Patient journey */
 .journey {
   padding: calc(var(--p)*34) 0 calc(var(--p)*42);
-  background: linear-gradient(180deg, #f8fcff, #fff 60%)
+  background: linear-gradient(180deg, #f5f6f8 0, #dee2e7 100%)
 }
 
 .center-heading {
@@ -701,7 +702,7 @@ body.page {
 /* Results */
 .results {
   padding: calc(var(--p)*26) 0 calc(var(--p)*18);
-  background: linear-gradient(180deg, #fff, #f6fbff)
+  background: linear-gradient(180deg, #f3f6f9, #eef3f7)
 }
 
 .results .section-heading {
@@ -829,7 +830,7 @@ body.page {
 /* Testimonials */
 .testimonials {
   padding: calc(var(--p)*28) 0 calc(var(--p)*0);
-  background: linear-gradient(180deg, #f6fbff, #fff)
+  background: linear-gradient(180deg, #fdf8d3, #fcf6c4)
 }
 
 .testimonials .section-heading {
@@ -926,7 +927,7 @@ body.page {
 /* Clinics */
 .clinics {
   padding: calc(var(--p)*16) 0 0;
-  background: linear-gradient(180deg, #fff, #f3faff)
+  background: linear-gradient(180deg, #f5f6f8 0, #dee2e7 100%)
 }
 
 .clinics .section-heading {
@@ -1222,7 +1223,7 @@ body.page {
 
 /* Footer */
 .footer {
-  background: #063d69;
+  background: #0f2f66;
   color: #d7ebf5;
   padding: calc(var(--p)*30) calc(var(--p)*37) calc(var(--p)*12)
 }
@@ -1240,11 +1241,13 @@ body.page {
 }
 
 .footer-logo img {
-  height: calc(var(--p)*40);
+  height: calc(var(--p)*30);
   width: auto;
   /* filter: brightness(0) invert(1) */
   background: #fff;
   border-radius: 10px;
+  padding: calc(var(--p)*4) calc(var(--p)*9) calc(var(--p)*4) 0;
+  box-sizing: content-box;
 }
 
 .footer-brand {
@@ -1330,11 +1333,11 @@ body.page {
 }
 
 .hero-slide.s-hair {
-  background: linear-gradient(100deg, #fbfefd 0, #eefaf6 55%, #e0f4ee 100%)
+  background: radial-gradient(ellipse at 72% 45%, rgba(253, 232, 120, .55) 0, rgba(253, 232, 120, 0) 60%), linear-gradient(100deg, #fffef6 0, #fffae0 55%, #fdf3c0 100%)
 }
 
 .hero-slide.s-skin {
-  background: linear-gradient(100deg, #fbfdff 0, #eef7fd 55%, #e0f0fb 100%)
+  background: radial-gradient(ellipse at 72% 45%, rgba(253, 232, 120, .55) 0, rgba(253, 232, 120, 0) 60%), linear-gradient(100deg, #fffef6 0, #fffae0 55%, #fdf3c0 100%)
 }
 
 .line {

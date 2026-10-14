@@ -11,5 +11,10 @@
     <a href="<?php echo esc_url(home_url('/gallery/')); ?>">Gallery</a><a href="<?php echo esc_url(home_url('/clinics/')); ?>">Locations</a>
     <?php endif; ?>
   </nav>
-  <a class="nav-phone" href="tel:+919080086365">+91 90800 86365</a><a class="btn btn-primary nav-cta" href="#consultation">Contact <span>&rarr;</span></a>
+  <?php if (rp_val('renewplus_header_phone')): ?><a class="nav-phone"
+      href="<?php echo esc_attr(rp_tel('renewplus_header_phone')); ?>"><svg class="ico">
+        <use href="#i-support" />
+      </svg><?php echo rp_h('renewplus_header_phone'); ?></a><?php endif; ?>
+  <?php if (rp_val('rp_header_cta_text')): ?><a class="btn btn-primary nav-cta"
+      href="<?php echo rp_url('rp_header_cta_url'); ?>" <?php echo rp_book('rp_header_cta_url'); ?>><?php echo rp_h('rp_header_cta_text'); ?> <span>&rarr;</span></a><?php endif; ?>
 </div></header>

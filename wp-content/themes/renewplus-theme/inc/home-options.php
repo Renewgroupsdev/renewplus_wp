@@ -108,6 +108,7 @@ function renewplus_home_schema() {
     }
 
     $s['journey']['fields'] += array(
+        'rp_jf_0'=>array('Smiley before step 1 (walker at the start)', 'smiley', 'sad'),
         'rp_jf_1'=>array('Smiley at step 1', 'smiley', 'concerned'),
         'rp_jf_2'=>array('Smiley at step 2', 'smiley', 'neutral'),
         'rp_jf_3'=>array('Smiley at step 3', 'smiley', 'gentle'),
@@ -289,7 +290,7 @@ function rp_bg($k) {
 function rp_book($k) { return strpos((string) rp_val($k), '#contact') === 0 ? ' data-book' : ''; }
 function rp_tel($k) { return 'tel:'.preg_replace('/[^\d+]/', '', (string) rp_val($k)); }
 function rp_lines($k) { $v = (string) rp_val($k); if (strpos($v, '[') !== false) $v = do_shortcode($v); return array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $v)), 'strlen')); }
-function rp_smiley_url($k) { $v = rp_val($k); $v = isset(renewplus_smiley_choices()[$v]) ? $v : 'neutral'; return esc_url(renewplus_asset_url('brand/smileys/'.$v.'.svg')); }
+function rp_smiley_url($k) { $v = rp_val($k); $v = isset(renewplus_smiley_choices()[$v]) ? $v : 'neutral'; $url = renewplus_asset_url('brand/smileys/'.$v.'.svg'); $file = get_template_directory() . '/assets/brand/smileys/' . $v . '.svg'; return esc_url(add_query_arg('v', file_exists($file) ? filemtime($file) : 1, $url)); }
 function rp_icon($k) { $v = rp_val($k); return isset(renewplus_icon_choices()[$v]) ? $v : 'sparkle'; }
 
 /* ---------- menu rendering (used when a menu is assigned to the location) ---------- */
@@ -301,17 +302,27 @@ function renewplus_menu_items($location) {
 }
 function renewplus_render_main_nav() {
     $items = renewplus_menu_items('primary');
+    /* WordPress only adds current-menu-item / current-menu-ancestor when asked to, so the current page can be highlighted */
+    if ($items && function_exists('_wp_menu_item_classes_by_context')) _wp_menu_item_classes_by_context($items);
+    $is_active = function ($it) {
+        $c = (array) $it->classes;
+        return (bool) array_intersect(array('current-menu-item', 'current-menu-ancestor', 'current-menu-parent'), $c);
+    };
+    $attrs = function ($it) {
+        $a = ($it->target ? ' target="'.esc_attr($it->target).'"' : '') . ($it->target === '_blank' ? ' rel="noopener noreferrer"' : '');
+        return $a . ($it->attr_title ? ' title="'.esc_attr($it->attr_title).'"' : '');
+    };
     $kids = array();
     foreach ($items as $it) $kids[(int) $it->menu_item_parent][] = $it;
     foreach (isset($kids[0]) ? $kids[0] : array() as $it) {
         $href = esc_url($it->url); $title = esc_html($it->title);
-        $active = in_array('current-menu-item', (array) $it->classes, true) ? ' class="active"' : '';
+        $active = $is_active($it) ? ' class="active"' : '';
         if (!empty($kids[$it->ID])) {
-            echo '<div class="nav-item has-sub"><a href="'.$href.'" aria-haspopup="true">'.$title.' <small>&#9662;</small></a><div class="sub">';
-            foreach ($kids[$it->ID] as $c) echo '<a href="'.esc_url($c->url).'">'.esc_html($c->title).'</a>';
+            echo '<div class="nav-item has-sub"><a href="'.$href.'"'.$active.$attrs($it).' aria-haspopup="true">'.$title.' <small>&#9662;</small></a><div class="sub">';
+            foreach ($kids[$it->ID] as $c) echo '<a href="'.esc_url($c->url).'"'.($is_active($c) ? ' class="active"' : '').$attrs($c).'>'.esc_html($c->title).'</a>';
             echo '</div></div>';
         } else {
-            echo '<a href="'.$href.'"'.$active.'>'.$title.'</a>';
+            echo '<a href="'.$href.'"'.$active.$attrs($it).'>'.$title.'</a>';
         }
     }
 }

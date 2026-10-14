@@ -70,6 +70,7 @@ function renewplus_enqueue_assets()
     wp_add_inline_style('renewplus-effectscss', $custom);
     wp_localize_script('renewplus-journeyjs', 'renewplusJourney', array(
         'faces' => array(rp_smiley_url('rp_jf_1'), rp_smiley_url('rp_jf_2'), rp_smiley_url('rp_jf_3')),
+        'pre' => rp_smiley_url('rp_jf_0'),
         'final' => rp_smiley_url('rp_jf_4'),
         'hearts' => rp_on('rp_j_hearts_on') ? 1 : 0,
         'animate' => rp_on('rp_j_animate') ? 1 : 0,

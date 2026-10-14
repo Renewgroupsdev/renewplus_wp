@@ -53,6 +53,21 @@ document
 
 /* ---------- Trust strip counters ---------- */
 const counters = document.querySelectorAll("[data-count]");
+/* start counting only once the page loader has gone, so the animation is actually seen */
+function whenLoaded(fn) {
+  const root = document.documentElement;
+  if (!root.classList.contains("is-loading")) return fn();
+  const mo = new MutationObserver(() => {
+    if (!root.classList.contains("is-loading")) {
+      mo.disconnect();
+      fn();
+    }
+  });
+  mo.observe(root, { attributes: true, attributeFilter: ["class"] });
+}
+counters.forEach((el) => {
+  if (!reduceMotion) el.textContent = "0" + (el.dataset.suffix || "");
+});
 function formatCount(n) {
   return n.toLocaleString("en-US");
 }
@@ -76,12 +91,12 @@ const counterObserver = new IntersectionObserver(
   (entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
-        runCounter(entry.target);
+        whenLoaded(() => runCounter(entry.target));
         counterObserver.unobserve(entry.target);
       }
     });
   },
-  { threshold: 0.6 },
+  { threshold: 0.3 },
 );
 counters.forEach((el) => counterObserver.observe(el));
 
