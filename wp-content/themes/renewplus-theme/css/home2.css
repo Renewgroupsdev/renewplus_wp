@@ -1,0 +1,47 @@
+/* Home page, variant 2: alternating white -> teal vertical gradients (same as the live site's contact page sections). */
+.home2{--teal:#368487}
+.home2 .treatments,.home2 .results,.home2 .clinics{position:relative;background:linear-gradient(#fff,var(--teal))}
+.home2 .treatments,.home2 .results{padding-bottom:clamp(64px,7vw,110px)}
+.home2 .clinics{padding-bottom:clamp(28px,3vw,48px)}
+/* curved edge where a teal section hands over to a light one */
+.home2 .treatments:after,.home2 .results:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:clamp(34px,4.4vw,64px);z-index:3;pointer-events:none;background-repeat:no-repeat;background-size:100% 100%}
+.home2 .treatments:after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60' preserveAspectRatio='none'%3E%3Cpath d='M0 28c200 44 380 44 560 12s360-44 540-12 250 26 340 8v24H0Z' fill='%23f8fcff'/%3E%3C/svg%3E")}
+.home2 .results:after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60' preserveAspectRatio='none'%3E%3Cpath d='M0 8c90 18 190 18 340-8s360 44 560 28 360-40 540-4v36H0Z' fill='%23f6fbff'/%3E%3C/svg%3E")}
+/* keep headings readable over the lighter top; light text only where a section copy sits on the teal */
+.home2 .clinics .section-lead{color:#4d6a73}
+.home2 .clinics .pill-link{background:#fff}
+
+/* Hair and skin treatment carousels */
+.treatment-carousel .group-head{gap:16px}
+.treatment-group-actions{display:flex;align-items:center;gap:10px}
+.treatment-carousel-controls{display:flex;gap:8px}
+.tr-nav{display:grid;place-items:center;width:36px;height:36px;border:1px solid #4fb88a;border-radius:50%;background:#fff;color:var(--green);font-size:24px;line-height:1;cursor:pointer;box-shadow:0 5px 14px rgba(20,70,130,.12);transition:transform .25s,background .25s,color .25s,box-shadow .25s,opacity .25s}
+.tr-nav:hover:not(:disabled){transform:scale(1.08);background:var(--green);color:#fff;box-shadow:0 8px 20px rgba(29,138,76,.3)}
+.tr-nav:focus-visible,.treatment-track:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.tr-nav:disabled{opacity:.35;cursor:default;box-shadow:none}
+.home .treatment-track{--treatment-gap:16px;display:flex;gap:var(--treatment-gap);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:calc(var(--p)*6) 2px calc(var(--p)*16);overscroll-behavior-inline:contain}
+.home .treatment-track::-webkit-scrollbar{display:none}
+.home .treatment-track>.treatment-card{flex:0 0 calc((100% - 48px)/4);min-width:0;scroll-snap-align:start}
+@media(max-width:980px){.home .treatment-track>.treatment-card{flex-basis:calc((100% - 16px)/2)}}
+@media(max-width:640px){.treatment-carousel .group-head{align-items:flex-start}.treatment-group-actions{gap:8px}.treatment-group-actions>.text-link{font-size:12px}.tr-nav{width:32px;height:32px;font-size:21px}.home .treatment-track{--treatment-gap:12px}.home .treatment-track>.treatment-card{flex-basis:calc((100% - 12px)/2)}}
+@media(prefers-reduced-motion:reduce){.tr-nav{transition:none}}
+
+/* Button hover effects (home page): lift, light sweep, arrow nudge */
+.home .btn,.home .pill-link,.home .cc-nav{transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s,background .3s,color .3s,border-color .3s}
+.home .btn>span:not(.play),.home .pill-link>span,.home .text-link>span{display:inline-block;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.home .btn:hover>span:not(.play),.home .pill-link:hover>span,.home .text-link:hover>span{transform:translateX(5px)}
+.home .play{transition:transform .3s,background .3s,color .3s}
+.home .btn:hover .play{background:var(--green);color:#fff;transform:scale(1.08)}
+.home .btn{position:relative;overflow:hidden}
+.home .btn::before{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .65s ease}
+.home .btn:hover::before{left:130%}
+.home .btn:hover{transform:translateY(-3px)}
+.home .btn:active,.home .pill-link:active{transform:translateY(0) scale(.97)}
+.home .btn-light:hover{background:#fff;border-color:var(--green-2);color:var(--green);box-shadow:0 10px 22px rgba(20,70,130,.16)}
+.home .pill-link:hover{background:linear-gradient(135deg,#17924f,var(--green-2));border-color:transparent;color:#fff;transform:translateY(-2px);box-shadow:0 10px 20px rgba(29,138,76,.3)}
+.home .text-link:hover{color:var(--green)}
+.home .cc-nav:hover:not(:disabled){background:var(--green);color:#fff;box-shadow:0 8px 20px rgba(29,138,76,.35)}
+.home .clinic-card .cc-body a{transition:transform .25s ease,background-color .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease}
+.home .clinic-card:hover .cc-body a,.home .clinic-card .cc-body a:hover,.home .clinic-card .cc-body a:focus-visible{transform:translateX(3px);background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 4px 10px rgba(29,138,76,.25)}
+.home .btn:focus-visible,.home .pill-link:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.home .btn,.home .pill-link,.home .btn>span,.home .pill-link>span,.home .text-link>span,.home .clinic-card .cc-body a{transition:none}.home .btn:hover,.home .pill-link:hover,.home .clinic-card:hover .cc-body a,.home .clinic-card .cc-body a:hover,.home .clinic-card .cc-body a:focus-visible{transform:none}.home .btn::before{display:none}}
