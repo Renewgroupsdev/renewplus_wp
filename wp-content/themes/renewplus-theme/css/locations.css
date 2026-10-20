@@ -1,6 +1,6 @@
 /* Locations page: hero with stats, search/filter bar, clinic cards, interactive map */
 .pg .lc-hero{position:relative;overflow:hidden;background:#f3faff;min-height:clamp(300px,30vw,400px);display:flex;align-items:center}
-.lc-hero-bg{position:absolute;top:0;right:0;bottom:0;width:52%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 42%);mask-image:linear-gradient(90deg,transparent 0,#000 42%);background:url("../assets/clinics/clinic-chennai.jpg") center 30%/cover no-repeat}
+.lc-hero-bg{position:absolute;top:0;right:0;bottom:0;width:52%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 42%);mask-image:linear-gradient(90deg,transparent 0,#000 42%);background:url("../assets/clinics/clinic-hero.webp") center/cover no-repeat}
 .lc-hero:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#f3faff 0,#f3faff 34%,rgba(243,250,255,.35) 56%,rgba(243,250,255,0) 72%)}
 .lc-hero-in{position:relative;z-index:3;width:calc(100% - var(--p)*74);margin:0 auto;padding:clamp(26px,3vw,44px) 0 clamp(100px,9vw,130px)}
 .lc-hero-in>*{max-width:min(620px,56%)}
@@ -39,25 +39,21 @@
 
 .lc-main{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:clamp(16px,2vw,26px);margin-top:18px;align-items:start}
 .lc-count{margin:0 0 10px;font-size:13px;color:var(--muted)}
-.lc-cards{display:grid;grid-template-columns:1fr;gap:14px}
-.lc-card{display:grid;grid-template-columns:clamp(84px,14%,120px) minmax(0,1fr) auto;align-items:stretch;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(20,70,130,.07);transition:box-shadow .3s,transform .3s;scroll-margin-top:100px}
+.lc-cards{display:grid;gap:14px}
+.lc-card{display:grid;align-items:stretch;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 18px rgba(20,70,130,.07);transition:box-shadow .3s,transform .3s;scroll-margin-top:100px}
 .lc-card[hidden]{display:none}
 .lc-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(20,70,130,.14)}
 .lc-card.is-hit{box-shadow:0 0 0 2px var(--green-2),0 14px 30px rgba(29,138,76,.22)}
-.lc-photo{position:relative;min-height:104px;background:var(--mint)}
+.lc-photo{position:relative;background:var(--mint)}
 .lc-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.lc-photo--icon{display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#fff,#e6f2f9)}
-.lc-photo--icon img{position:static;width:88%;height:auto;max-height:90%;object-fit:contain;mix-blend-mode:multiply}
 .lc-photo--none{display:grid;place-items:center;background:linear-gradient(135deg,#e3f2fc,#dff4ea)}
 .lc-photo--none .ico{width:36px;height:36px;fill:none;stroke:var(--green);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .lc-tag{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:4px;padding:3px 9px 3px 6px;border-radius:999px;background:#17924f;color:#fff;font-size:11px;font-weight:700}
 .lc-tag .ico{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:2}
-.lc-body{padding:10px 12px;min-width:0}
+.lc-body{min-width:0}
 .lc-body h3{display:flex;align-items:center;gap:8px;margin:0}
 .lc-focus{padding:0;border:0;background:none;cursor:pointer;font-family:var(--script);font-size:clamp(22px,1.9vw,27px);line-height:1.1;font-weight:700;color:#2557b3;text-align:left}
 .lc-focus:hover{color:var(--green)}
-.lc-go{display:grid;place-items:center;width:22px;height:22px;border:1px solid #cfe0ec;border-radius:50%;font-size:12px;color:var(--navy)}
-.lc-go:hover{background:var(--green-2);border-color:var(--green-2);color:#fff}
 .lc-area{display:flex;align-items:center;gap:6px;margin:3px 0 2px;font-size:12.5px;font-weight:600;color:var(--navy)}
 .lc-area .ico{flex:none;width:14px;height:14px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lc-addr{margin:0 0 4px;font-size:12px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -65,7 +61,7 @@
 .lc-open b{color:var(--green);display:flex;align-items:center;gap:6px}
 .lc-open b:before{content:"";width:7px;height:7px;border-radius:50%;background:#1fa85f}
 .lc-open span{color:var(--muted)}
-.lc-actions{display:flex;align-items:center;gap:8px;padding:0 16px 0 4px}
+.lc-actions{display:flex;align-items:center}
 .lc-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px solid #1a8fb0;background:#fff;color:#1f4fa8;transition:.25s}
 .lc-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .lc-ic--dir{border-color:transparent;color:#fff;background:linear-gradient(110deg,#1f4fa8,#1a8fb0 55%,#1d8a4c);box-shadow:0 6px 14px rgba(31,79,168,.25)}
@@ -99,7 +95,7 @@
 .lc-mk.is-active b,.lc-mk:hover b{background:#17924f;color:#fff}
 .lc-mk.is-active b small,.lc-mk:hover b small{color:#e6f6ee}
 /* Talk-to-our-team card: same look as the About page partner band */
-.lc-help{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:clamp(20px,2.4vw,30px) clamp(20px,2.6vw,34px);border-radius:22px;color:#fff;background:linear-gradient(110deg,#0a4a88 0%,#0a5b9c 55%,#0b6aae 100%);box-shadow:0 12px 30px rgba(10,74,136,.22)}
+.lc-help{align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:clamp(20px,2.4vw,30px) clamp(20px,2.6vw,34px);border-radius:22px;color:#fff;box-shadow:0 12px 30px rgba(10,74,136,.22)}
 .lc-help-text{flex:1 1 240px;min-width:0}
 .pg .lc-help .eyebrow{margin:0;color:#8fe0b6;font-size:12px}
 .pg .lc-help .eyebrow:before{display:none}
@@ -112,7 +108,6 @@
 .lc-pill:hover,.lc-reset:hover{border-color:#1a8fb0;color:#1f4fa8}
 .pg .lc-card .btn-light,.pg .lc-more .btn-light{background:#fff;color:#1f4fa8;border:1.5px solid #1a8fb0}
 .pg .lc-card .btn-light:hover,.pg .lc-more .btn-light:hover{background:linear-gradient(110deg,#1f4fa8,#1a8fb0 55%,#1d8a4c);border-color:transparent;color:#fff}
-.lc-go:hover{background:linear-gradient(135deg,#1f4fa8,#1d8a4c);border-color:transparent}
 .lc-search input:focus{outline-color:#1a8fb0}
 
 /* Map View: map takes the full width, list is hidden */
@@ -122,7 +117,6 @@
 .lc-main.is-map .lc-map{height:clamp(440px,48vw,600px)}
 
 @media(max-width:1180px){
-  .lc-cards{grid-template-columns:1fr}
   .lc-stats{grid-template-columns:repeat(2,auto)}
   .lc-hero-in{padding-bottom:150px}
 }
@@ -139,8 +133,7 @@
   .lc-wrap,.lc-hero-in{width:90%}
   .lc-pills{flex-wrap:nowrap;overflow-x:auto;width:100%;margin:0;scrollbar-width:none}
   .lc-pill{flex:none;height:38px;padding:0 16px}
-  .lc-view{width:100%}.lc-view button{flex:1}
-  .lc-card{grid-template-columns:78px minmax(0,1fr) auto}.lc-actions{flex-direction:column;gap:6px;padding:0 10px 0 0;justify-content:center}.lc-ic{width:36px;height:36px}
+  .lc-view{width:100%}.lc-view button{flex:1}.lc-actions{gap:6px}.lc-ic{width:36px;height:36px}
   .lc-help{flex-wrap:wrap}
   .pg .lc-help .btn{width:100%}
 }
@@ -150,3 +143,100 @@
 .lc-help-text{max-width:min(380px,62%)}
 .pg .lc-help .btn{margin-top:16px}
 @media(max-width:640px){.lc-help-text{max-width:none}.lc-help{background:linear-gradient(100deg,rgba(10,74,136,.96),rgba(10,74,136,.8)),url("../assets/banners/banner-bottom.webp") right center/cover no-repeat}}
+
+/* Slider-style "zoom up": cards fly in from alternating sides with a slight tilt and scale up one after another
+   (cardIn/kenburns keyframes live in style.css); photos keep the hero's slow Ken Burns zoom */
+.lc-cards.lc-fx .lc-card:not(.lc-in){opacity:0}
+.lc-card.lc-in{animation:cardIn 1s cubic-bezier(.2,.8,.2,1) var(--d,0s) backwards}
+.lc-photo{overflow:hidden}
+@keyframes lcBgIn{from{opacity:0;transform:translateX(40px) scale(1.05)}}
+.lc-hero-bg{animation:lcBgIn 1.1s cubic-bezier(.2,.7,.2,1) .1s both,kenburns 16s ease-in-out 1.3s infinite alternate}
+@media(prefers-reduced-motion:reduce){.lc-card.lc-in,.lc-photo img,.lc-hero-bg{animation:none}.lc-cards.lc-fx .lc-card{opacity:1}}
+.lc-card:nth-child(odd){--fx:-50px;--fy:10px;--fr:-3deg}
+.lc-card:nth-child(even){--fx:50px;--fy:24px;--fr:3deg}
+
+/* Two-column clinic cards: photo on top, name + area below, actions at the foot.
+   Hovering the photo pops it forward (slider collage effect) and dims the other photos;
+   address + hours open up in the card body when the card is hovered. */
+.lc-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lc-card{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;overflow:visible}
+.lc-card:has(.lc-photo:hover),.lc-card:has(.lc-photo:focus-within){position:relative;z-index:5}
+.lc-photo{aspect-ratio:1024/484;min-height:0;z-index:1;border-radius:15px 15px 0 0;transition:scale .4s cubic-bezier(.2,.7,.2,1),filter .4s,box-shadow .4s,border-radius .4s}
+.lc-photo img{transition:scale .6s cubic-bezier(.2,.7,.2,1)}
+.lc-body{padding:12px 14px 4px}
+/* address + hours stay tucked away and slide open under the card body while that card is hovered */
+.lc-cards{align-items:start}
+.lc-card .lc-addr,.lc-card .lc-body .lc-open{max-height:0;margin:0;opacity:0;overflow:hidden;transition:max-height .45s cubic-bezier(.2,.7,.2,1),margin .45s,opacity .3s}
+.lc-card .lc-addr{-webkit-line-clamp:3}
+.lc-card:hover .lc-addr,.lc-card:focus-within .lc-addr{max-height:60px;margin:6px 0 4px;opacity:1}
+.lc-card:hover .lc-body .lc-open,.lc-card:focus-within .lc-body .lc-open{max-height:40px;margin:0 0 2px;opacity:1}
+.lc-photo img{object-position:center}
+.lc-actions{padding:6px 14px 14px;gap:10px}
+.lc-photo:hover,.lc-photo:focus-within{scale:1.06;z-index:10;border-radius:14px;box-shadow:0 0 0 3px #fff,0 16px 34px rgba(20,70,130,.36)}
+.lc-photo:hover img,.lc-photo:focus-within img{scale:1.08}
+.lc-cards:has(.lc-photo:hover) .lc-card:not(:has(.lc-photo:hover)) .lc-photo{scale:.95;filter:brightness(.82) saturate(.7)}
+@media(max-width:1180px){.lc-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  .lc-card{grid-template-columns:minmax(0,1fr)}
+  .lc-actions{flex-direction:row;justify-content:flex-start;padding:6px 12px 12px}
+}
+@media(max-width:520px){.lc-cards{grid-template-columns:1fr}}
+@media(hover:none),(prefers-reduced-motion:reduce){
+  .lc-cards:has(.lc-photo:hover) .lc-card:not(:has(.lc-photo:hover)) .lc-photo{scale:1;filter:none}
+  .lc-photo:hover{scale:1.02}
+}
+
+/* "View Clinic" link at the foot of each clinics-page card */
+.lc-view-link{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#1f4fa8;text-decoration:none;white-space:nowrap}
+.lc-view-link span{transition:transform .25s}
+.lc-view-link:hover{color:var(--green)}
+.lc-view-link:hover span{transform:translateX(3px)}
+
+/* ---------- Single clinic page ---------- */
+.cl-points{margin:16px 0 4px}
+.cl-visit-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(16px,2.4vw,28px);align-items:stretch}
+.cl-map{min-height:380px;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 14px 34px rgba(20,70,130,.12);z-index:0}
+.cl-info{display:flex;flex-direction:column;padding:clamp(20px,2.4vw,30px);border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:0 14px 34px rgba(20,70,130,.1)}
+.cl-info h3{margin:0 0 14px;font-family:var(--script);font-size:clamp(26px,2.4vw,34px);line-height:1.1;color:#2557b3}
+.cl-info ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:14px}
+.cl-info li{display:flex;gap:12px;align-items:flex-start}
+.cl-info li .ico-wrap{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#e8f5ee}
+.cl-info li .ico{width:18px;height:18px;fill:none;stroke:var(--green);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cl-info li b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.cl-info li span{font-size:14.5px;line-height:1.5;color:var(--navy)}
+.cl-info li a{color:inherit;text-decoration:none}
+.cl-info li a:hover{color:var(--green)}
+.cl-info-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.cl-sub{margin:clamp(18px,2.4vw,28px) 0 14px;font-family:var(--script);font-size:clamp(24px,2vw,30px);color:#2557b3}
+.cl-near-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+.cl-near-card{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 8px 22px rgba(20,70,130,.08);text-decoration:none;color:inherit;transition:transform .3s,box-shadow .3s}
+.cl-near-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(20,70,130,.16)}
+.cl-near-photo{display:block;aspect-ratio:1024/484;background:linear-gradient(135deg,#e3f2fc,#dff4ea);overflow:hidden}
+.cl-near-photo img{width:100%;height:100%;object-fit:cover;transition:scale .6s cubic-bezier(.2,.7,.2,1)}
+.cl-near-card:hover .cl-near-photo img{scale:1.06}
+.cl-near-body{display:flex;flex-direction:column;gap:3px;padding:14px 16px 16px}
+.cl-near-body b{font-family:var(--script);font-size:26px;line-height:1.1;color:#2557b3}
+.cl-near-body small{font-size:13px;font-weight:600;color:var(--navy)}
+.cl-near-body em{font-style:normal;font-size:12px;color:var(--muted)}
+.cl-near-body .text-link{margin-top:8px}
+.cl-all{margin:clamp(20px,3vw,32px) 0 0;text-align:center}
+@media(max-width:900px){.cl-visit-grid{grid-template-columns:1fr}.cl-map{min-height:300px}.cl-near-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.cl-near-grid{grid-template-columns:1fr}}
+.cl-visit-grid--solo{grid-template-columns:minmax(0,640px);justify-content:center}
+
+/* Clinic page photos are wide (1024x484): keep them whole instead of the treatment pages' 4:3 / full-bleed crops */
+.td-page.cl-page .cl-hero .td-hero-bg{left:auto;width:min(64%,920px);background-size:cover;background-position:center;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%);mask-image:linear-gradient(90deg,transparent 0,#000 30%)}
+.td-page.cl-page .cl-hero:after{background:linear-gradient(90deg,#f4f7fa 0,#f4f7fa 30%,rgba(244,247,250,0) 45%)}
+.td-page.cl-page .td-photo{width:min(100%,600px)}
+.td-page.cl-page .td-photo img{aspect-ratio:1024/484;object-fit:cover;object-position:center;border-radius:90px 0 90px 0}
+.td-page.cl-page .td-photo:hover img{border-radius:0 90px 0 90px}
+.td-page.cl-page .td-photo:before{border-radius:0 90px 0 90px}
+@media(max-width:900px){
+  .td-page.cl-page .cl-hero .td-hero-bg{width:100%;-webkit-mask-image:none;mask-image:none}
+  .td-page.cl-page .cl-hero:after{background:linear-gradient(90deg,#f4f7fa 0,rgba(244,247,250,.55) 100%)}
+}
+@media(max-width:640px){
+  .td-page.cl-page .td-photo img{border-radius:48px 0 48px 0}
+  .td-page.cl-page .td-photo:hover img{border-radius:0 48px 0 48px}
+  .td-page.cl-page .td-photo:before{border-radius:0 48px 0 48px}
+}

@@ -57,7 +57,7 @@
 /* ---------- Headings: ornament dividers ---------- */
 .pg .center-heading .h-md:after,.about .center-heading .h-md:after,.ab-awards .h-md:after{content:"";display:block;width:120px;height:14px;margin:14px auto 0;background:var(--orn) center/contain no-repeat}
 .aw-head .h-md:after{margin-left:0}
-.td-two .h-md:after,.pg-split .h-md:after{content:"";display:block;width:64px;height:5px;margin-top:12px;border-radius:5px;background:linear-gradient(90deg,rgb(var(--fx-g)),rgb(var(--fx-c)) 70%,transparent)}
+.td-two .h-md:after{content:"";display:block;width:64px;height:5px;margin-top:12px;border-radius:5px;background:linear-gradient(90deg,rgb(var(--fx-g)),rgb(var(--fx-c)) 70%,transparent)}
 .pg .eyebrow:before{content:"";display:inline-block;width:22px;height:2px;margin-right:10px;vertical-align:middle;background:rgb(var(--fx-g));border-radius:2px}
 .pg .center-heading .eyebrow:after{content:"";display:inline-block;width:22px;height:2px;margin-left:10px;vertical-align:middle;background:rgb(var(--fx-g));border-radius:2px}
 
@@ -70,11 +70,6 @@
 .tr-card:hover .tr-photo:after{width:76px;height:76px}
 .tr-body{z-index:1}
 /* blog cards: folded corner + ruled underline */
-.bl-card{position:relative}
-.bl-photo:after{content:"";position:absolute;right:0;top:0;width:46px;height:46px;background:linear-gradient(225deg,#fff 50%,rgba(0,0,0,.14) 50%);border-bottom-left-radius:10px;box-shadow:-3px 3px 8px rgba(0,0,0,.12);transition:.3s}
-.bl-card:hover .bl-photo:after{width:60px;height:60px}
-.bl-body h3{background:linear-gradient(rgb(var(--fx-g)),rgb(var(--fx-g))) 0 100%/0 2px no-repeat;transition:background-size .4s;display:inline}
-.bl-card:hover .bl-body h3{background-size:100% 2px}
 /* gallery: polaroid tilt */
 .gl-item{padding:8px 8px 0;border-radius:6px 6px 14px 14px;transform:rotate(var(--r,0deg))}
 .gl-item:nth-child(4n+1){--r:-.8deg}.gl-item:nth-child(4n+2){--r:.7deg}.gl-item:nth-child(4n+3){--r:-.4deg}.gl-item:nth-child(4n){--r:.9deg}
@@ -93,9 +88,6 @@
 .aw-item figure:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);transition:transform .8s}
 .aw-item:hover figure:after{transform:translateX(120%)}
 /* clinics: pin notch on photo + hover glow */
-.cl-photo:after{content:"";position:absolute;left:50%;bottom:-1px;width:38px;height:19px;transform:translateX(-50%);background:#fff;clip-path:polygon(0 100%,50% 0,100% 100%)}
-.cl-card:hover{box-shadow:0 18px 38px rgba(var(--fx-c),.2),0 0 0 2px rgba(var(--fx-g),.35)}
-.cl-card--soon .cl-photo--none{background:repeating-linear-gradient(45deg,#e8f3fb 0 12px,#f3faff 12px 24px)}
 /* benefits: numbered stripe */
 .td-benefits{counter-reset:b}
 .td-benefits li{position:relative;overflow:hidden}
@@ -108,8 +100,6 @@
 .td-photo:before{content:"";position:absolute;inset:-14px 14px 14px -14px;border:2px solid rgba(var(--fx-g),.45);border-radius:30px 30px 96px 30px;z-index:-1}
 .td-photo img{border-radius:26px 26px 90px 26px}
 /* checks / split */
-.pg-checks li{position:relative;overflow:hidden}
-.pg-checks li:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(rgb(var(--fx-g)),rgb(var(--fx-c)))}
 /* CTA band: layered circles */
 .pg-cta-inner{position:relative;overflow:hidden}
 .pg-cta-inner:before,.pg-cta-inner:after{content:"";position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.14);pointer-events:none}
@@ -224,7 +214,6 @@
 
 /* ---------- Related treatments: four compact cards ---------- */
 .tr-grid--sm{grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.4vw,20px)}
-.tr-grid--sm .tr-card{border-radius:18px}
 .tr-grid--sm .tr-photo{aspect-ratio:16/9}
 .tr-grid--sm .tr-photo:after{width:40px;height:40px}
 .tr-grid--sm .tr-card:hover .tr-photo:after{width:54px;height:54px}
@@ -318,7 +307,8 @@
 .pg-hero h1{max-width:none}
 .pg-hero .inner>*:not(.td-hero-grid),.pg-hero .td-hero-grid>div{max-width:min(600px,58%)}
 .pg-hero .td-hero-grid{display:block}
-.pg-hero-bg,.td-hero-bg{position:absolute;inset:0;width:auto;background-size:cover;background-position:right 22%;background-repeat:no-repeat;-webkit-mask-image:none;mask-image:none;transform:none}
+/* the banner photos are ~500px wide: show them on the right only (not stretched full-bleed) so they stay sharp, fading in from the left */
+.pg-hero-bg,.td-hero-bg{position:absolute;inset:0 0 0 auto;width:min(62%,880px);background-size:cover;background-position:right 22%;background-repeat:no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%);mask-image:linear-gradient(90deg,transparent 0,#000 38%);transform:none}
 .pg-hero:before,[data-theme] .pg-hero:before{display:none!important}
 .pg-hero:after,.td-hero:after{left:0;right:0;top:0;bottom:0;height:auto;z-index:1;background:linear-gradient(90deg,#f3faff 0,#f3faff 32%,rgba(243,250,255,0) 62%)}
 .pg-hero .inner:before,.pg-hero .inner:after{display:none}
@@ -330,7 +320,7 @@
 .pg-hero .btn{height:38px;font-size:13px;padding:0 20px}
 @media(max-width:620px){
   .pg-hero .inner>*:not(.td-hero-grid),.pg-hero .td-hero-grid>div{max-width:none}
-  .pg-hero-bg,.td-hero-bg{background-position:70% center;opacity:.5}
+  .pg-hero-bg,.td-hero-bg{width:100%;-webkit-mask-image:none;mask-image:none;background-position:70% center;opacity:.5}
   .pg-hero:after,.td-hero:after{background:linear-gradient(90deg,#f3faff 0,rgba(243,250,255,.55) 100%)}
 }
 @media(max-width:640px){.pg .pg-hero .inner{width:90%}}

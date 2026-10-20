@@ -384,7 +384,7 @@ final class RenewPlus_Core
         wp_reset_postdata();
         return $out . '</div>';
     }
-    private static function clinic_data($id)
+    public static function clinic_data($id)
     {
         $m = function ($k) use ($id) {
             return (string) get_post_meta($id, '_renewplus_' . $k, true); };
@@ -395,6 +395,8 @@ final class RenewPlus_Core
         $thumb_id = get_post_thumbnail_id($id);
         $asset = $thumb_id ? (string) get_post_meta($thumb_id, '_renewplus_asset', true) : '';
         return array(
+            'id' => (int) $id,
+            'url' => get_permalink($id),
             'slug' => get_post_field('post_name', $id),
             'city' => $city,
             'state' => $state,
@@ -442,7 +444,7 @@ final class RenewPlus_Core
             $text = strtolower($d['city'] . ' ' . $d['area'] . ' ' . $d['state'] . ' ' . $d['addr']);
             $o .= '<article class="lc-card" id="' . esc_attr($d['slug']) . '" data-slug="' . esc_attr($d['slug']) . '" data-state="' . esc_attr($d['state']) . '" data-text="' . esc_attr($text) . '"><div class="lc-photo' . (($d['img'] && !$d['icon']) ? '' : ' lc-photo--none') . '">' . (($d['img'] && !$d['icon']) ? '<img src="' . esc_url($d['img']) . '" alt="Renew Plus clinic in ' . esc_attr($d['city']) . '" loading="lazy">' : $svg('pin')) . ($d['popular'] ? '<span class="lc-tag">' . $svg('pin') . 'Popular</span>' : '') . '</div>';
             $o .= '<div class="lc-body"><h3><button type="button" class="lc-focus" data-focus="' . esc_attr($d['slug']) . '">' . esc_html($d['city']) . '</button></h3><p class="lc-area">' . $svg('pin') . esc_html($d['area'] ? $d['area'] . ', ' . $d['city'] : $d['city']) . '</p>' . ($d['addr'] ? '<p class="lc-addr">' . esc_html($d['addr']) . '</p>' : '') . '<p class="lc-open"><b>Open Today</b><span>' . esc_html($d['hours']) . '</span></p></div>';
-            $o .= '<div class="lc-actions"><a class="lc-ic lc-ic--dir" href="' . esc_url($d['map']) . '" target="_blank" rel="noopener" aria-label="Get directions to ' . esc_attr($d['city']) . '" title="Get directions"><svg viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8Z" /></svg></a><a class="lc-ic lc-ic--call" href="tel:' . esc_attr(preg_replace('/[^\d+]/', '', $d['phone'])) . '" aria-label="Call Renew Plus ' . esc_attr($d['city']) . '" title="Call"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg></a></div></article>';
+            $o .= '<div class="lc-actions"><a class="lc-ic lc-ic--dir" href="' . esc_url($d['map']) . '" target="_blank" rel="noopener" aria-label="Get directions to ' . esc_attr($d['city']) . '" title="Get directions"><svg viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8Z" /></svg></a><a class="lc-ic lc-ic--call" href="tel:' . esc_attr(preg_replace('/[^\d+]/', '', $d['phone'])) . '" aria-label="Call Renew Plus ' . esc_attr($d['city']) . '" title="Call"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg></a><a class="lc-view-link" href="' . esc_url($d['url']) . '" aria-label="View ' . esc_attr($d['city']) . ' clinic page">View Clinic <span>&rarr;</span></a></div></article>';
         }
         $o .= '</div><p class="lc-empty" id="lcEmpty" hidden>No locations match your search. Try another city, area or PIN code.</p><div class="lc-more"><button type="button" class="btn btn-light" id="lcMore">View All Locations <span>&rarr;</span></button></div></div>';
         $o .= '<div class="lc-side"><div class="lc-map-card"><div class="lc-map-title"><h2>Our Locations</h2><p>' . count($live) . ' clinics across ' . esc_html(implode(', ', array_keys($states))) . '.</p></div><div id="lcMap" class="lc-map" role="region" aria-label="Map of Renew Plus clinics"></div><div class="lc-soon">' . $svg('sparkle') . '<div><b>Expanding for You</b><span>More locations coming soon!</span></div></div></div>';

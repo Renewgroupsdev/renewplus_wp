@@ -96,6 +96,23 @@
     if (window.matchMedia("(max-width:980px)").matches) document.getElementById("lcMap").scrollIntoView({ block: "center", behavior: "smooth" });
   }));
 
+  /* ---------- slider-style zoom-up entrance as cards scroll into view ---------- */
+  const list = document.getElementById("lcCards");
+  if (list && "IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    list.classList.add("lc-fx");
+    let batch = 0, reset;
+    const io = new IntersectionObserver(es => {
+      es.filter(e => e.isIntersecting).forEach(e => {
+        e.target.style.setProperty("--d", (batch++ * 0.15).toFixed(2) + "s"); // stagger cards entering together
+        e.target.classList.add("lc-in");
+        io.unobserve(e.target);
+      });
+      clearTimeout(reset);
+      reset = setTimeout(() => (batch = 0), 250);
+    }, { threshold: 0.15 });
+    cards.forEach(c => io.observe(c));
+  }
+
   update();
   // deep link from the home page, e.g. clinics.html#madurai
   const hash = location.hash.slice(1);

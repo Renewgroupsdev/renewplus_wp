@@ -93,23 +93,38 @@ function renewplus_maybe_import_assets() {
 add_action('admin_init', 'renewplus_maybe_import_assets');
 add_action('after_switch_theme', function () { update_option('renewplus_assets_done', ''); });
 
-/* Theme CSS refers to images with ../assets/ paths. Serve a copy whose image URLs point at the Media Library. */
+/* Minify CSS: drop comments and collapse whitespace, leaving quoted strings untouched. */
+function renewplus_minify_css($css) {
+    $css = preg_replace_callback('~("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\')|/\*.*?\*/|\s+~s', function ($m) {
+        if (isset($m[1]) && $m[1] !== '') return $m[1];
+        return $m[0][0] === '/' ? '' : ' ';
+    }, $css);
+    $css = preg_replace_callback('~("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\')|\s*([{};,])\s*|(:)\s+~', function ($m) {
+        return $m[1] !== '' ? $m[1] : $m[2] . ($m[3] ?? '');
+    }, $css);
+    return trim(str_replace(';}', '}', $css));
+}
+
+/* Theme CSS refers to images with ../assets/ paths. Serve a minified copy whose image URLs point at the Media Library
+   (or at the theme folder until the Media Library import has finished). */
 function renewplus_css_url($file) {
     $src = get_template_directory() . '/css/' . $file;
     $plain = get_template_directory_uri() . '/css/' . $file . (file_exists($src) ? '?v=' . filemtime($src) : '');
-    if (get_option('renewplus_assets_done') !== '1' || !file_exists($src) || strpos((string) file_get_contents($src), '../assets/') === false) return $plain;
+    if (!file_exists($src)) return $plain;
     $upload = wp_upload_dir();
     if (!empty($upload['error'])) return $plain;
+    $imported = get_option('renewplus_assets_done') === '1';
     $target = $upload['basedir'] . '/renewplus-css/' . $file;
-    $stamp = filemtime($src) . '-' . md5(serialize(renewplus_asset_map()) . 'rel-fonts');
+    $stamp = filemtime($src) . '-' . md5(serialize($imported ? renewplus_asset_map() : array()) . 'rel-fonts-min2');
     $stamps = get_option('renewplus_css_stamps', array());
     if (!file_exists($target) || ($stamps[$file] ?? '') !== $stamp) {
-        $css = preg_replace_callback('~url\((["\']?)\.\./assets/([^"\')]+)\1\)~', function ($m) {
+        $css = preg_replace_callback('~url\((["\']?)\.\./assets/([^"\')]+)\1\)~', function ($m) use ($imported) {
             $rel = rawurldecode($m[2]);
             /* Fonts use a host-relative path so they stay same-origin whatever host (localhost, LAN IP) serves the page; cross-origin fonts need CORS. */
             if (!preg_match('~\.(png|jpe?g|gif|webp|svg|ico)$~i', $rel)) return 'url("' . wp_parse_url(get_template_directory_uri(), PHP_URL_PATH) . '/assets/' . $m[2] . '")';
-            return 'url("' . renewplus_asset_url($rel) . '")';
+            return 'url("' . ($imported ? renewplus_asset_url($rel) : get_template_directory_uri() . '/assets/' . $m[2]) . '")';
         }, file_get_contents($src));
+        $css = renewplus_minify_css($css);
         if (!wp_mkdir_p(dirname($target)) || file_put_contents($target, $css) === false) return $plain;
         $stamps[$file] = $stamp;
         update_option('renewplus_css_stamps', $stamps);

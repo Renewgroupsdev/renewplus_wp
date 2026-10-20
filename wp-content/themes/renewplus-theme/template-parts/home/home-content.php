@@ -118,7 +118,7 @@
       <?php endfor; ?>
     </div>
 
-    <div class="leaf-fx leaf-fx-hero" data-leaves="9" aria-hidden="true"></div>
+    <div class="leaf-fx leaf-fx-hero" data-leaves="6" aria-hidden="true"></div>
 
     <div class="hero-controls">
       <div class="hc-dots" role="tablist" aria-label="Choose slide">
@@ -169,7 +169,7 @@
         alt="">
       <img class="leaf leaf-t-l" src="<?php echo esc_url(renewplus_asset_url('leaves/leaf-clinic-l.png')); ?>" alt="">
       <img class="leaf leaf-t-m" src="<?php echo esc_url(renewplus_asset_url('leaves/leaf-clinic-r.png')); ?>" alt="">
-      <div class="leaf-fx" data-leaves="16" aria-hidden="true"></div>
+      <div class="leaf-fx" data-leaves="7" aria-hidden="true"></div>
       <div class="inner">
         <div class="section-heading reveal">
           <div>
@@ -337,7 +337,7 @@
                 $state = get_post_meta($cp->ID, '_renewplus_state', true);
                 $tid = get_post_thumbnail_id($cp->ID);
                 $photo = ($tid && strpos((string) get_post_meta($tid, '_renewplus_asset', true), 'cities/') !== 0) ? wp_get_attachment_image_url($tid, 'large') : ''; // roadmap city art is for the About page only
-                $link = home_url('/clinics/'); ?>
+                $link = get_permalink($cp); ?>
                 <article class="clinic-card"><?php if ($photo): ?>
                     <div class="clinic-photo" role="img" aria-label="Renew Plus clinic in <?php echo esc_attr($city); ?>"
                       style="background-image:url('<?php echo esc_url($photo); ?>')"></div><?php else: ?>

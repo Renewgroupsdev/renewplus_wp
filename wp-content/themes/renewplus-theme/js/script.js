@@ -618,12 +618,12 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
       leaf.className = "leafp lf-" + "abc"[i % 3];
       leaf.style.cssText = [
         "--x:" + rnd(0, 96).toFixed(1) + "%",
-        "--s:" + rnd(hero ? 10 : 12, hero ? 20 : 28).toFixed(1) + "px",
+        "--s:" + rnd(hero ? 24 : 16, hero ? 46 : 32).toFixed(1) + "px",
         "--t:" + t.toFixed(1) + "s",
         "--dl:-" + rnd(0, t).toFixed(1) + "s", // negative delay: already mid-air on load
-        "--sw:" + rnd(18, 50).toFixed(0) + "px",
+        "--sw:" + rnd(30, 80).toFixed(0) + "px",
         "--r0:" + rnd(-40, 40).toFixed(0) + "deg",
-        "--o:" + rnd(0.35, 0.8).toFixed(2),
+        "--o:" + rnd(0.6, 0.95).toFixed(2),
       ].join(";");
       box.appendChild(leaf);
     }

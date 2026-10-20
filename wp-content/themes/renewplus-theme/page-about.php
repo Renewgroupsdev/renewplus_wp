@@ -58,6 +58,26 @@ $split = function ($line) {
                 </div>
             </div>
         </section><?php endif; ?>
+    <?php $members = renewplus_about_members($page_id); if ($enabled('members') && $members): ?>
+        <section class="section ab-team" id="team">
+            <div class="inner">
+                <div class="center-heading">
+                    <p class="eyebrow"><?php echo esc_html($value('members_eyebrow')); ?></p>
+                    <h2 class="h-md"><?php echo esc_html($value('members_title')); ?></h2>
+                    <?php if ($value('members_description') !== ''): ?><p class="tm-intro"><?php echo esc_html($value('members_description')); ?></p><?php endif; ?>
+                </div>
+                <div class="tm-grid">
+                    <?php foreach ($members as $member): ?>
+                        <article class="tm-card reveal">
+                            <div class="tm-photo"><?php if ($member['photo']): ?><img src="<?php echo esc_url($member['photo']); ?>" alt="<?php echo esc_attr($member['name']); ?>" loading="lazy"><?php else: ?><span aria-hidden="true"><?php echo esc_html($member['initials']); ?></span><?php endif; ?></div>
+                            <h3><?php echo esc_html($member['name']); ?></h3>
+                            <?php if ($member['role'] !== ''): ?><p class="tm-role"><?php echo esc_html($member['role']); ?></p><?php endif; ?>
+                            <?php if ($member['bio'] !== ''): ?><p class="tm-bio"><?php echo nl2br(esc_html($member['bio'])); ?></p><?php endif; ?>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </section><?php endif; ?>
     <?php if ($enabled('stats')): ?>
         <section class="ab-stats">
             <div class="inner ab-stats-grid"><?php $stat_icons = array('award', 'users', 'pin', 'star'); for ($i = 1; $i <= 4; $i++):
