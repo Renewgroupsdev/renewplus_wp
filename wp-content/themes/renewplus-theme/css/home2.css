@@ -675,7 +675,7 @@
 }
 
 .td-page .pg-cta-inner {
-   background-image: url("../assets/leaves/cta-leaf-l.png"), linear-gradient(110deg, #153f86, #1f4fa8 60%, #2a5fb8)
+   background-image: url("../assets/leaves/cta-leaf-l.webp"), linear-gradient(110deg, #153f86, #1f4fa8 60%, #2a5fb8)
 }
 
 .td-page .td-intro {
@@ -711,7 +711,7 @@
    aspect-ratio: 396/380;
    border: 0;
    border-radius: 0;
-   background: url("../assets/leaves/leaf-journey-l.png") center/contain no-repeat;
+   background: url("../assets/leaves/leaf-journey-l.webp") center/contain no-repeat;
    transform-origin: 0 100%;
    animation: leafSway 9s ease-in-out infinite;
    pointer-events: none;
@@ -989,7 +989,7 @@
    bottom: -6px;
    width: clamp(70px, 24%, 100px);
    aspect-ratio: 396/380;
-   background: url("../assets/leaves/leaf-journey-l.png") center/contain no-repeat;
+   background: url("../assets/leaves/leaf-journey-l.webp") center/contain no-repeat;
    opacity: .5;
    transform-origin: 0 100%;
    animation: leafSway 9s ease-in-out infinite;
@@ -1079,7 +1079,7 @@
    bottom: -60px;
    width: clamp(120px, 15vw, 230px);
    aspect-ratio: 328/372;
-   background-image: url("../assets/leaves/leaf-journey-r.png");
+   background-image: url("../assets/leaves/leaf-journey-r.webp");
    transform-origin: 100% 100%
 }
 

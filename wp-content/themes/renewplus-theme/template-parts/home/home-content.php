@@ -6,7 +6,7 @@
 ?>
 
 <div class="loader" id="loader" aria-hidden="true">
-  <div class="loader-box"><img src="<?php echo esc_url(renewplus_asset_url('brand/logo-3d.png')); ?>" alt=""><span
+  <div class="loader-box"><img src="<?php echo esc_url(renewplus_asset_url('brand/logo-3d.webp')); ?>" alt=""><span
       class="loader-ring"></span></div>
 </div>
 <?php get_template_part('template-parts/home/sprite'); ?>
@@ -64,7 +64,7 @@
       <?php for ($n = 1; $n <= 3; $n++):
         $k = function ($f) use ($n) {
           return renewplus_slide_key($n, $f); };
-        $slide_class = array(1 => 'hero-slide is-active', 2 => 'hero-slide s-hair', 3 => 'hero-slide s-skin');
+        $slide_class = array(1 => 'hero-slide s-both is-active', 2 => 'hero-slide s-hair', 3 => 'hero-slide s-skin');
         ?>
         <!-- Slide <?php echo $n; ?> -->
         <div class="<?php echo $slide_class[$n]; ?>" data-slide="<?php echo $n - 1; ?>" role="group"
@@ -82,9 +82,7 @@
                   <use href="#i-face" />
                 </svg><?php echo rp_h('rp_s1_chip_b'); ?></span>
             <?php endif; else: ?>
-            <img class="leaf-sway hs-leaf hs-leaf-<?php echo $n; ?>"
-              src="<?php echo esc_url(renewplus_asset_url('leaves/' . ($n === 2 ? 'leaf-journey-l' : 'leaf-journey-r') . '.png')); ?>"
-              alt="">
+            <?php echo renewplus_asset_img('leaves/' . ($n === 2 ? 'leaf-journey-l-sm' : 'leaf-journey-r-sm') . '.webp', 'leaf-sway hs-leaf hs-leaf-' . $n); ?>
             <div class="collage">
               <?php for ($i = 1; $i <= 3; $i++):
                 $shot = ($n - 2) * 3 + $i;
@@ -94,16 +92,18 @@
                   style="--d:<?php echo array(1 => '.25', 2 => '.45', 3 => '.65')[$i]; ?>s"><img
                     src="<?php echo rp_img('rp_s' . $n . '_img' . $i); ?>"
                     alt="<?php echo $cap ? esc_attr($cap) : 'Treatment photo'; ?>"><?php if ($cap): ?>
-                    <figcaption><?php echo esc_html($cap); ?></figcaption><?php endif; ?>
+                    <figcaption><?php echo renewplus_rich($cap); ?></figcaption><?php endif; ?>
                 </figure>
               <?php endfor; ?>
             </div>
           <?php endif; ?>
           <div class="hero-content">
             <p class="eyebrow anim" style="--d:.1s"><?php echo rp_h($k('eyebrow')); ?></p>
-            <h1><span class="line anim" style="--d:.2s"><?php echo rp_h($k('h1')); ?></span><span class="line anim"
-                style="--d:.35s"><em><?php echo rp_h($k('h2')); ?></em></span></h1>
-            <p class="hero-copy anim" style="--d:.5s"><?php echo rp_h($k('copy')); ?></p>
+            <h1>
+              <span class="line anim" style="--d:.2s">
+                <?php echo implode('<br>', array_map('esc_html', array_map('trim', preg_split('/\s*\|\s*/', rp_h($k('h1')))))); ?></span>
+              <span class="line anim" style="--d:.35s"><em><?php echo rp_h($k('h2')); ?></em></span></h1>
+            <p class="hero-copy anim" style="--d:.5s"><?php echo implode('<br>', array_map('esc_html', array_map('trim', preg_split('/\s*\|\s*/', rp_h($k('copy')))))); ?></p>
             <div class="hero-actions anim" style="--d:.65s">
               <a class="btn btn-primary" href="<?php echo rp_url($k('b1u')); ?>" <?php echo rp_book($k('b1u')); ?>><?php echo rp_h($k('b1t')); ?> <span>&rarr;</span></a>
               <?php if (rp_val($k('b2t'))): ?> <a class="btn btn-light"
@@ -141,7 +141,7 @@
               </svg></i>
             <p>
               <strong<?php echo $count; ?>>
-                <?php echo esc_html($val); ?></strong><span><?php echo rp_h('rp_tu' . $n . '_label'); ?></span>
+                <?php echo renewplus_rich($val); ?></strong><span><?php echo rp_h('rp_tu' . $n . '_label'); ?></span>
             </p>
           </div>
         <?php endfor; ?>
@@ -165,10 +165,9 @@
     ?>
     <section class="section treatments" id="treatments">
       <div class="mesh" aria-hidden="true"></div>
-      <img class="leaf leaf-t-r" src="<?php echo esc_url(renewplus_asset_url('leaves/leaf-journey-r.png')); ?>"
-        alt="">
-      <img class="leaf leaf-t-l" src="<?php echo esc_url(renewplus_asset_url('leaves/leaf-clinic-l.png')); ?>" alt="">
-      <img class="leaf leaf-t-m" src="<?php echo esc_url(renewplus_asset_url('leaves/leaf-clinic-r.png')); ?>" alt="">
+      <?php echo renewplus_asset_img('leaves/leaf-journey-r-sm.webp', 'leaf leaf-t-r'); ?>
+      <?php echo renewplus_asset_img('leaves/leaf-clinic-l.webp', 'leaf leaf-t-l'); ?>
+      <?php echo renewplus_asset_img('leaves/leaf-clinic-r.webp', 'leaf leaf-t-m'); ?>
       <div class="leaf-fx" data-leaves="7" aria-hidden="true"></div>
       <div class="inner">
         <div class="section-heading reveal">
@@ -216,10 +215,8 @@
 
   <?php if (rp_on('rp_show_journey')): ?>
     <section class="section journey" id="journey">
-      <img class="leaf leaf-j-l" src="<?php echo esc_url(renewplus_asset_url('leaves/leaf-journey-l.png')); ?>"
-        alt="">
-      <img class="leaf leaf-j-r" src="<?php echo esc_url(renewplus_asset_url('leaves/leaf-journey-r.png')); ?>"
-        alt="">
+      <?php echo renewplus_asset_img('leaves/leaf-journey-l-sm.webp', 'leaf leaf-j-l'); ?>
+      <?php echo renewplus_asset_img('leaves/leaf-journey-r-sm.webp', 'leaf leaf-j-r'); ?>
       <div class="inner">
         <div class="center-heading reveal">
           <h2 class="h-md"><?php echo rp_h('renewplus_journey_heading'); ?></h2>
@@ -247,11 +244,11 @@
             <h2 class="h-md"><?php echo rp_h('renewplus_results_heading'); ?></h2>
             <p class="section-lead"><?php echo rp_h('rp_rs_lead'); ?></p>
           </div>
-          <div class="result-filters" role="tablist" aria-label="Result type">
-            <button type="button" role="tab" class="active" data-filter="hair"
-              aria-selected="true"><?php echo rp_h('rp_rs_tab_hair'); ?></button>
-            <button type="button" role="tab" data-filter="skin"
-              aria-selected="false"><?php echo rp_h('rp_rs_tab_skin'); ?></button>
+          <div class="result-filters" role="group" aria-label="Result type">
+            <button type="button" class="active" data-filter="hair"
+              aria-pressed="true"><?php echo rp_h('rp_rs_tab_hair'); ?></button>
+            <button type="button" data-filter="skin"
+              aria-pressed="false"><?php echo rp_h('rp_rs_tab_skin'); ?></button>
             <a href="<?php echo rp_url('rp_rs_more_url'); ?>" class="outline"><?php echo rp_h('rp_rs_more_text'); ?>
               <span>&rarr;</span></a>
           </div>
@@ -314,8 +311,8 @@
     $cc_cls = array(1 => 'chennai', 'madurai', 'coimbatore', 'bengaluru');
     ?>
     <section class="section clinics" id="clinics">
-      <img class="leaf leaf-c-l" src="<?php echo esc_url(renewplus_asset_url('leaves/leaf-clinic-l.png')); ?>" alt="">
-      <img class="leaf leaf-c-r" src="<?php echo esc_url(renewplus_asset_url('leaves/leaf-clinic-r.png')); ?>" alt="">
+      <?php echo renewplus_asset_img('leaves/leaf-clinic-l.webp', 'leaf leaf-c-l'); ?>
+      <?php echo renewplus_asset_img('leaves/leaf-clinic-r.webp', 'leaf leaf-c-r'); ?>
       <div class="inner">
         <div class="section-heading reveal">
           <div>
@@ -337,17 +334,21 @@
                 $state = get_post_meta($cp->ID, '_renewplus_state', true);
                 $tid = get_post_thumbnail_id($cp->ID);
                 $photo = ($tid && strpos((string) get_post_meta($tid, '_renewplus_asset', true), 'cities/') !== 0) ? wp_get_attachment_image_url($tid, 'large') : ''; // roadmap city art is for the About page only
-                $link = get_permalink($cp); ?>
+                $link = get_permalink($cp); 
+                // print_r($link); ?>
                 <article class="clinic-card"><?php if ($photo): ?>
-                    <div class="clinic-photo" role="img" aria-label="Renew Plus clinic in <?php echo esc_attr($city); ?>"
-                      style="background-image:url('<?php echo esc_url($photo); ?>')"></div><?php else: ?>
+                    <a href="<?php echo esc_url($link); ?>">
+                      <div class="clinic-photo" role="img" aria-label="Renew Plus clinic in <?php echo esc_attr($city); ?>"
+                      style="background-image:url('<?php echo esc_url($photo); ?>')">
+                      </div>
+                    </a><?php else: ?>
                     <div class="clinic-photo clinic-photo--empty"><svg class="ico">
                         <use href="#i-pin" />
-                      </svg><span><?php echo esc_html($city); ?></span></div><?php endif; ?>
+                      </svg><span><?php echo renewplus_rich($city); ?></span></div><?php endif; ?>
                   <div class="cc-body">
                     <div>
-                      <h3><?php echo esc_html($city); ?></h3>
-                      <p><?php echo esc_html($state); ?></p>
+                      <h3><?php echo renewplus_rich($city); ?></h3>
+                      <p><?php echo renewplus_rich($state); ?></p>
                     </div><a href="<?php echo esc_url($link); ?>"
                       aria-label="View <?php echo esc_attr($city); ?> clinic">&rarr;</a>
                   </div>
@@ -360,11 +361,15 @@
             <?php for ($n = 1; $n <= 4; $n++):
               $city = rp_val('rp_cc' . $n . '_city'); ?>
               <article class="clinic-card reveal">
-                <div class="clinic-photo clinic-photo--<?php echo $cc_cls[$n]; ?>" role="img"
-                  aria-label="Renew Plus clinic in <?php echo esc_attr($city); ?>" <?php echo rp_bg('rp_cc' . $n . '_img'); ?>></div>
+                <a href="<?php echo rp_url('rp_cc' . $n . '_url'); ?>"
+                    aria-label="View <?php echo esc_attr($city); ?>">
+                    <div class="clinic-photo clinic-photo--<?php echo $cc_cls[$n]; ?>" role="img"
+                      aria-label="Renew Plus clinic in <?php echo esc_attr($city); ?>" <?php echo rp_bg('rp_cc' . $n . '_img'); ?>>
+                    </div>
+                </a>
                 <div class="cc-body">
                   <div>
-                    <h3><?php echo esc_html($city); ?></h3>
+                    <h3><?php echo renewplus_rich($city); ?></h3>
                     <p><?php echo rp_h('rp_cc' . $n . '_state'); ?></p>
                   </div><a href="<?php echo rp_url('rp_cc' . $n . '_url'); ?>"
                     aria-label="View <?php echo esc_attr($city); ?> clinic">&rarr;</a>
@@ -388,7 +393,7 @@
         </defs>
         <path d="M0 0H773V14C700 6 640 14 560 24 470 36 400 24 300 22 200 20 110 40 0 52Z" fill="url(#wv)" />
       </svg>
-      <img class="leaf cta-leaf" src="<?php echo esc_url(renewplus_asset_url('leaves/cta-leaf-l.png')); ?>" alt="">
+      <?php echo renewplus_asset_img('leaves/cta-leaf-l.webp', 'leaf cta-leaf'); ?>
       <div class="cta-photo" role="img" aria-label="Patient enjoying healthy, radiant skin" <?php echo rp_bg('rp_cta_photo'); ?>></div>
       <div class="next-inner">
         <div class="reveal">

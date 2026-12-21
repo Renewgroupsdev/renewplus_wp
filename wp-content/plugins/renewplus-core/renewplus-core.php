@@ -31,6 +31,8 @@ final class RenewPlus_Core
         add_action('admin_notices', array(__CLASS__, 'treatment_shortcode_notice'));
         add_action('add_meta_boxes', array(__CLASS__, 'meta_boxes'));
         add_action('save_post', array(__CLASS__, 'save_meta'), 10, 2);
+        add_action('save_post_page', array(__CLASS__, 'sync_treatment_from_page'), 30, 2);
+        add_action('wp_trash_post', array(__CLASS__, 'trash_treatment_for_page'));
         add_shortcode('renewplus_clinics', array(__CLASS__, 'clinics_shortcode'));
         add_shortcode('renewplus_clinic_list', array(__CLASS__, 'clinic_list_shortcode'));
         add_shortcode('renewplus_treatment_list', array(__CLASS__, 'treatment_list_shortcode'));
@@ -79,7 +81,7 @@ final class RenewPlus_Core
                 'menu_icon' => $v[2],
                 'supports' => array('title', 'editor', 'thumbnail', 'excerpt', 'page-attributes'),
                 'has_archive' => $v[3] && $type !== 'renewplus_gallery',
-                'rewrite' => array('slug' => $type === 'renewplus_gallery' ? 'gallery-item' : str_replace('renewplus_', '', $type)),
+                'rewrite' => array('slug' => $type === 'renewplus_gallery' ? 'gallery-item' : str_replace('renewplus_', '', $type), 'with_front' => $type !== 'renewplus_clinic'),
                 'show_in_rest' => $v[3],
                 'publicly_queryable' => $v[3],
                 'exclude_from_search' => !$v[3],
@@ -210,7 +212,8 @@ final class RenewPlus_Core
         if ($stored)
             return $stored;
         $value = function ($key) use ($post_id) {
-            return (string) get_post_meta($post_id, '_renewplus_' . $key, true); };
+            return (string) get_post_meta($post_id, '_renewplus_' . $key, true);
+        };
         $replacements = array('{logo_url}' => esc_url(self::email_logo_url()), '{name}' => esc_html($value('name')), '{email}' => esc_html($value('email')), '{phone}' => esc_html($value('phone')), '{enquiry_for}' => esc_html($value('enquiry_for') ?: $value('enquiry-type')), '{clinic}' => esc_html($value('clinic') ?: '—'), '{treatment}' => esc_html($value('treatment') ?: '—'), '{date}' => esc_html($value('date') ?: '—'), '{city}' => esc_html($value('proposed_city') ?: '—'), '{investment}' => esc_html($value('investment_capacity') ?: '—'), '{background}' => esc_html($value('background') ?: '—'), '{message}' => nl2br(esc_html(get_post_field('post_content', $post_id) ?: '—')));
         return strtr(self::email_template_for($value('enquiry_for') ?: $value('enquiry-type')), $replacements);
     }
@@ -231,7 +234,8 @@ final class RenewPlus_Core
         static $row = 0;
         $row++;
         $meta = function ($key) use ($post_id) {
-            return get_post_meta($post_id, '_renewplus_' . $key, true); };
+            return get_post_meta($post_id, '_renewplus_' . $key, true);
+        };
         if ($column === 'rp_sno')
             echo esc_html($row);
         elseif ($column === 'rp_name')
@@ -330,8 +334,94 @@ final class RenewPlus_Core
                     else
                         echo '<input class="regular-text" type="' . esc_attr($kind) . '" id="' . esc_attr($key) . '" name="' . esc_attr($key) . '" value="' . esc_attr($value) . '">';
                     echo '</td></tr>';
-                }echo '</tbody></table>';
+                }
+                echo '</tbody></table>';
             }, $type, 'normal', 'default');
+    }
+    /* Treatment Details pages: keep one Treatment entry per page, with its Detail page URL pointing at the page. */
+    private static function treatment_for_page($page_id)
+    {
+        $found = get_posts(array('post_type' => 'renewplus_treatment', 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => '_renewplus_source_page_id', 'meta_value' => $page_id));
+        return $found ? (int) $found[0] : 0;
+    }
+    /* Live detail-page URL for a treatment: follows the page's current slug, so list links never go stale. */
+    public static function treatment_detail_url($treatment_id)
+    {
+        $page_id = absint(get_post_meta($treatment_id, '_renewplus_source_page_id', true));
+        if (!$page_id)
+            $page_id = absint(get_post_meta($treatment_id, '_renewplus_linked_page_id', true));
+        $stored = (string) get_post_meta($treatment_id, '_renewplus_detail_page_url', true);
+        if (!$page_id && $stored) {
+            $page_id = absint(url_to_postid($stored));
+            if ($page_id)
+                update_post_meta($treatment_id, '_renewplus_linked_page_id', $page_id);
+        }
+        if (!$page_id && $stored) {
+            /* stored URL points at an old slug: WordPress keeps previous slugs in _wp_old_slug */
+            $path = trim((string) wp_parse_url($stored, PHP_URL_PATH), '/');
+            $last = $path === '' ? '' : basename($path);
+            if ($last) {
+                $old = get_posts(array('post_type' => 'page', 'post_status' => 'publish', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => '_wp_old_slug', 'meta_value' => $last));
+                if ($old)
+                    $page_id = (int) $old[0];
+            }
+        }
+        if (!$page_id) {
+            /* last resort: details page created from the sample slug that matches this treatment's slug */
+            $by_sample = get_posts(array('post_type' => 'page', 'post_status' => 'publish', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => '_renewplus_service_sample_slug', 'meta_value' => get_post_field('post_name', $treatment_id)));
+            if ($by_sample)
+                $page_id = (int) $by_sample[0];
+        }
+        if ($page_id && !get_post_meta($treatment_id, '_renewplus_source_page_id', true))
+            update_post_meta($treatment_id, '_renewplus_linked_page_id', $page_id);
+        if ($page_id && get_post_status($page_id) === 'publish') {
+            $url = get_permalink($page_id);
+            if ($url) {
+                if ($stored !== $url)
+                    update_post_meta($treatment_id, '_renewplus_detail_page_url', esc_url_raw($url));
+                return $url;
+            }
+        }
+        return $stored ?: get_permalink($treatment_id);
+    }
+    public static function sync_treatment_from_page($page_id, $page)
+    {
+        if (wp_is_post_revision($page_id) || (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) || $page->post_status !== 'publish')
+            return;
+        if (get_post_meta($page_id, '_wp_page_template', true) !== 'page-treatment-details.php')
+            return;
+        $url = get_permalink($page_id);
+        $id = self::treatment_for_page($page_id);
+        if (!$id) {
+            $id = wp_insert_post(array('post_type' => 'renewplus_treatment', 'post_status' => 'publish', 'post_title' => $page->post_title, 'post_excerpt' => '', 'menu_order' => 99), true);
+            if (is_wp_error($id))
+                return;
+            update_post_meta($id, '_renewplus_source_page_id', $page_id);
+            $sample = array();
+            if (function_exists('renewplus_treatment_samples')) {
+                $slug = get_post_meta($page_id, '_renewplus_service_sample_slug', true);
+                foreach (renewplus_treatment_samples() as $s)
+                    if ($s['slug'] === $slug)
+                        $sample = $s;
+            }
+            if ($sample) {
+                update_post_meta($id, '_renewplus_category_label', $sample['kind']);
+                update_post_meta($id, '_renewplus_subtitle', $sample['short']);
+                $term = $sample['category'];
+                if (!term_exists($term, 'renewplus_treatment_category'))
+                    wp_insert_term(ucfirst($term), 'renewplus_treatment_category', array('slug' => $term));
+                wp_set_object_terms($id, $term, 'renewplus_treatment_category');
+            }
+        }
+        update_post_meta($id, '_renewplus_detail_page_url', esc_url_raw($url));
+    }
+    public static function trash_treatment_for_page($post_id)
+    {
+        if (get_post_type($post_id) !== 'page')
+            return;
+        $id = self::treatment_for_page($post_id);
+        if ($id)
+            wp_trash_post($id);
     }
     private static function meta_key($label)
     {
@@ -387,7 +477,8 @@ final class RenewPlus_Core
     public static function clinic_data($id)
     {
         $m = function ($k) use ($id) {
-            return (string) get_post_meta($id, '_renewplus_' . $k, true); };
+            return (string) get_post_meta($id, '_renewplus_' . $k, true);
+        };
         $city = $m('city') ?: get_the_title($id);
         $state = $m('state');
         $area = $m('area');
@@ -423,7 +514,7 @@ final class RenewPlus_Core
             $q->the_post();
             $d = self::clinic_data(get_the_ID());
             if ($d['lat'] || $d['lng'])
-                $places[] = array('slug' => $d['slug'], 'name' => $d['city'], 'lat' => $d['lat'], 'lng' => $d['lng'], 'soon' => $d['soon'], 'left' => $d['left']);
+                $places[] = array('slug' => $d['slug'], 'name' => $d['city'], 'lat' => $d['lat'], 'lng' => $d['lng'], 'soon' => $d['soon'], 'left' => $d['left'], 'state' => $d['state']);
             if (!$d['soon'])
                 $live[] = $d;
         }
@@ -434,7 +525,8 @@ final class RenewPlus_Core
         foreach ($live as $d)
             $states[$d['state']] = ($states[$d['state']] ?? 0) + 1;
         $svg = function ($n) {
-            return '<svg class="ico"><use href="#i-' . $n . '" /></svg>'; };
+            return '<svg class="ico"><use href="#i-' . $n . '" /></svg>';
+        };
         $o = '<div class="lc-wrap" style="padding:0"><div class="lc-bar"><label class="lc-search">' . $svg('pin') . '<input type="search" id="lcSearch" placeholder="Search by city, area or PIN code" aria-label="Search locations" autocomplete="off"></label><button type="button" class="lc-reset" id="lcReset" aria-label="Reset filters" title="Reset filters">&#8635;</button><div class="lc-pills" role="tablist" aria-label="Filter by state"><button type="button" role="tab" class="lc-pill is-active" data-filter="All" aria-selected="true">All (' . count($live) . ')</button>';
         foreach ($states as $st => $n)
             $o .= '<button type="button" role="tab" class="lc-pill" data-filter="' . esc_attr($st) . '" aria-selected="false">' . esc_html($st) . ' (' . $n . ')</button>';
@@ -442,7 +534,7 @@ final class RenewPlus_Core
         $o .= '<div class="lc-main" id="lcMain"><div class="lc-list"><p class="lc-count" id="lcCount" aria-live="polite"></p><div class="lc-cards" id="lcCards">';
         foreach ($live as $d) {
             $text = strtolower($d['city'] . ' ' . $d['area'] . ' ' . $d['state'] . ' ' . $d['addr']);
-            $o .= '<article class="lc-card" id="' . esc_attr($d['slug']) . '" data-slug="' . esc_attr($d['slug']) . '" data-state="' . esc_attr($d['state']) . '" data-text="' . esc_attr($text) . '"><div class="lc-photo' . (($d['img'] && !$d['icon']) ? '' : ' lc-photo--none') . '">' . (($d['img'] && !$d['icon']) ? '<img src="' . esc_url($d['img']) . '" alt="Renew Plus clinic in ' . esc_attr($d['city']) . '" loading="lazy">' : $svg('pin')) . ($d['popular'] ? '<span class="lc-tag">' . $svg('pin') . 'Popular</span>' : '') . '</div>';
+            $o .= '<article class="lc-card" id="' . esc_attr($d['slug']) . '" data-slug="' . esc_attr($d['slug']) . '" data-state="' . esc_attr($d['state']) . '" data-text="' . esc_attr($text) . '"><div class="lc-photo' . (($d['img'] && !$d['icon']) ? '' : ' lc-photo--none') . '"><a href="' . esc_url($d['url']) . '">' . (($d['img'] && !$d['icon']) ? '<img src="' . esc_url($d['img']) . '" alt="Renew Plus clinic in ' . esc_attr($d['city']) . '" loading="lazy">' : $svg('pin')) . ($d['popular'] ? '<span class="lc-tag">' . $svg('pin') . 'Popular</span>' : '') . '</a></div>';
             $o .= '<div class="lc-body"><h3><button type="button" class="lc-focus" data-focus="' . esc_attr($d['slug']) . '">' . esc_html($d['city']) . '</button></h3><p class="lc-area">' . $svg('pin') . esc_html($d['area'] ? $d['area'] . ', ' . $d['city'] : $d['city']) . '</p>' . ($d['addr'] ? '<p class="lc-addr">' . esc_html($d['addr']) . '</p>' : '') . '<p class="lc-open"><b>Open Today</b><span>' . esc_html($d['hours']) . '</span></p></div>';
             $o .= '<div class="lc-actions"><a class="lc-ic lc-ic--dir" href="' . esc_url($d['map']) . '" target="_blank" rel="noopener" aria-label="Get directions to ' . esc_attr($d['city']) . '" title="Get directions"><svg viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8Z" /></svg></a><a class="lc-ic lc-ic--call" href="tel:' . esc_attr(preg_replace('/[^\d+]/', '', $d['phone'])) . '" aria-label="Call Renew Plus ' . esc_attr($d['city']) . '" title="Call"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg></a><a class="lc-view-link" href="' . esc_url($d['url']) . '" aria-label="View ' . esc_attr($d['city']) . ' clinic page">View Clinic <span>&rarr;</span></a></div></article>';
         }
@@ -561,7 +653,7 @@ final class RenewPlus_Core
         while ($q->have_posts()) {
             $q->the_post();
             $id = get_the_ID();
-            $url = get_post_meta($id, '_renewplus_detail_page_url', true) ?: get_permalink();
+            $url = self::treatment_detail_url($id);
             $tag = get_post_meta($id, '_renewplus_category_label', true);
             $sub = get_post_meta($id, '_renewplus_subtitle', true);
             $out .= '<article class="tr-card reveal"><a class="tr-photo" href="' . esc_url($url) . '">' . (has_post_thumbnail() ? get_the_post_thumbnail($id, 'large', array('loading' => 'lazy')) : '') . ($tag ? '<span class="tr-tag">' . esc_html($tag) . '</span>' : '') . '</a>';
@@ -624,12 +716,134 @@ final class RenewPlus_Core
         $out .= '<button type="submit">Submit Enquiry</button></form>';
         return $out;
     }
+
+    /**
+     * Send enquiry to Laravel Website Enquiry API
+     */
+    private static function send_enquiry_to_laravel($data)
+    {
+        $api_url = 'https://crm.renewhairandskincare.com/api/public/enquiries/website';
+
+        // Prepare message in the required format
+        $api_message = 'enquire message: ' . trim($data['message'] ?? '');
+
+        if (!empty($data['clinic'])) {
+            $api_message .= "\n**Clinic**: " . $data['clinic'];
+        }
+
+        if (!empty($data['treatment'])) {
+            $api_message .= "\n**Treatment**: " . $data['treatment'];
+        }
+
+        if (!empty($data['date'])) {
+            $api_message .= "\n**Preferred date**: " . $data['date'];
+        }
+
+        // Exact API payload
+        $payload = [
+            'name' => $data['name'],
+            'mobile_number' => preg_replace(
+                '/\D+/',
+                '',
+                $data['phone'] ?? ''
+            ),
+            'email' => $data['email'],
+            'message' => $api_message,
+        ];
+
+        $response = wp_remote_post($api_url, [
+            'timeout' => 20,
+            'redirection' => 0,
+            'headers' => [
+                'Content-Type' => 'application/json',
+                'Accept' => 'application/json',
+                'Origin' => untrailingslashit(home_url()),
+            ],
+            'body' => wp_json_encode($payload),
+        ]);
+
+        if (is_wp_error($response)) {
+            error_log(
+                'RenewPlus Laravel API Error: ' .
+                $response->get_error_message()
+            );
+
+            return [
+                'status' => 'failed',
+                'reference' => null,
+            ];
+        }
+
+        $http_code = wp_remote_retrieve_response_code($response);
+        error_log(
+            '[RenewPlus Laravel] HTTP Status: ' . $http_code
+        );
+
+        error_log(
+            '[RenewPlus Laravel] Response: ' .
+            wp_remote_retrieve_body($response)
+        );
+
+        $response_body = json_decode(
+            wp_remote_retrieve_body($response),
+            true
+        );
+
+        if (
+            $http_code >= 200 &&
+            $http_code < 300 &&
+            !empty($response_body['success'])
+        ) {
+            return [
+                'status' => 'success',
+                'reference' => $response_body['reference'] ?? null,
+            ];
+        }
+
+        if ($http_code === 409) {
+            return [
+                'status' => 'duplicate',
+                'reference' => null,
+            ];
+        }
+
+        error_log(
+            'RenewPlus Laravel API HTTP Error: ' . $http_code
+        );
+
+        return [
+            'status' => 'failed',
+            'reference' => null,
+        ];
+    }
+
+    /**
+     * Public enquiry form guard: caps field lengths server-side (the form's maxlength is only a browser hint) and
+     * limits each visitor IP to 5 submissions per 10 minutes. Returns false when the visitor is over the limit.
+     */
+    private static function enquiry_guard()
+    {
+        $limits = array('customer_name' => 120, 'name' => 120, 'customer_email' => 190, 'email' => 190, 'customer_phone' => 40, 'phone' => 40, 'message' => 4000, 'clinic' => 190, 'treatment' => 190, 'date' => 40, 'city' => 120, 'investment' => 120, 'background' => 1000, 'enquiry_for' => 40, 'form_id' => 60);
+        foreach ($limits as $key => $max) {
+            if (isset($_POST[$key]) && is_string($_POST[$key]))
+                $_POST[$key] = mb_substr($_POST[$key], 0, $max);
+        }
+        $ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
+        $key = 'renewplus_enq_' . md5($ip);
+        $count = (int) get_transient($key);
+        if ($count >= 5)
+            return false;
+        set_transient($key, $count + 1, 10 * MINUTE_IN_SECONDS);
+        return true;
+    }
     public static function submit_enquiry_ajax()
     {
         if (!isset($_POST['renewplus_form_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['renewplus_form_nonce'])), 'renewplus_submit_enquiry'))
             wp_send_json_error(array('message' => 'Security verification failed.'), 403);
         if (!empty($_POST['website']))
             wp_send_json_success();
+        if (!self::enquiry_guard())
+            wp_send_json_error(array('message' => 'Too many requests. Please try again in a few minutes.'), 429);
         $name = sanitize_text_field(wp_unslash($_POST['customer_name'] ?? $_POST['name'] ?? ''));
         $email = sanitize_email(wp_unslash($_POST['customer_email'] ?? $_POST['email'] ?? ''));
         $phone = sanitize_text_field(wp_unslash($_POST['customer_phone'] ?? $_POST['phone'] ?? ''));
@@ -654,6 +868,33 @@ final class RenewPlus_Core
         $id = wp_insert_post(array('post_type' => 'renewplus_enquiry', 'post_status' => 'private', 'post_title' => 'Enquiry - ' . $name . ' - ' . current_time('Y-m-d H:i'), 'post_content' => $message, 'meta_input' => array('_renewplus_enquiry-type' => $form, '_renewplus_name' => $name, '_renewplus_email' => $email, '_renewplus_phone' => $phone, '_renewplus_enquiry_for' => $enquiry_for, '_renewplus_clinic' => $clinic, '_renewplus_treatment' => $treatment, '_renewplus_date' => $date, '_renewplus_proposed_city' => $city, '_renewplus_investment_capacity' => $investment, '_renewplus_background' => $background, '_renewplus_recipient' => $to, '_renewplus_status' => 'new', '_renewplus_consent' => 'yes')), true);
         if (is_wp_error($id))
             wp_send_json_error(array('message' => 'Your enquiry could not be saved.'), 500);
+
+        // Send enquiry to Laravel API before sending email
+        $laravel_result = self::send_enquiry_to_laravel([
+            'name' => $name,
+            'phone' => $phone,
+            'email' => $email,
+            'message' => $message,
+            'clinic' => $clinic,
+            'treatment' => $treatment,
+            'date' => $date,
+        ]);
+
+        // Save Laravel API synchronization status
+        update_post_meta(
+            $id,
+            '_renewplus_laravel_status',
+            $laravel_result['status']
+        );
+
+        if (!empty($laravel_result['reference'])) {
+            update_post_meta(
+                $id,
+                '_renewplus_laravel_reference',
+                $laravel_result['reference']
+            );
+        }
+
         $replacements = array('{logo_url}' => esc_url(self::email_logo_url()), '{name}' => esc_html($name), '{email}' => esc_html($email), '{phone}' => esc_html($phone), '{enquiry_for}' => esc_html($enquiry_for), '{clinic}' => esc_html($clinic ?: '—'), '{treatment}' => esc_html($treatment ?: '—'), '{date}' => esc_html($date ?: '—'), '{city}' => esc_html($city ?: '—'), '{investment}' => esc_html($investment ?: '—'), '{background}' => esc_html($background ?: '—'), '{message}' => nl2br(esc_html($message ?: '—')));
         $subject = strtr(self::email_subject_for($enquiry_for), array('{name}' => $name, '{enquiry_for}' => $enquiry_for));
         $body = strtr(self::email_template_for($enquiry_for), $replacements);
@@ -674,6 +915,8 @@ final class RenewPlus_Core
             wp_safe_redirect(add_query_arg('enquiry', 'received', $redirect));
             exit;
         }
+        if (!self::enquiry_guard())
+            wp_die('Too many requests. Please wait a few minutes and try again.', 'Too many requests', array('response' => 429));
         $name = sanitize_text_field(wp_unslash($_POST['customer_name'] ?? $_POST['name'] ?? ''));
         $email = sanitize_email(wp_unslash($_POST['customer_email'] ?? $_POST['email'] ?? ''));
         $phone = sanitize_text_field(wp_unslash($_POST['customer_phone'] ?? $_POST['phone'] ?? ''));
@@ -711,6 +954,30 @@ final class RenewPlus_Core
                 update_post_meta($id, '_renewplus_investment_capacity', $investment);
                 update_post_meta($id, '_renewplus_background', $background);
                 update_post_meta($id, '_renewplus_recipient', $to);
+                // Send enquiry to Laravel API before wp_mail()
+                $laravel_result = self::send_enquiry_to_laravel([
+                    'name' => $name,
+                    'phone' => $phone,
+                    'email' => $email,
+                    'message' => $message,
+                    'clinic' => $clinic,
+                    'treatment' => $treatment,
+                    'date' => $date,
+                ]);
+
+                update_post_meta(
+                    $id,
+                    '_renewplus_laravel_status',
+                    $laravel_result['status']
+                );
+
+                if (!empty($laravel_result['reference'])) {
+                    update_post_meta(
+                        $id,
+                        '_renewplus_laravel_reference',
+                        $laravel_result['reference']
+                    );
+                }
                 $replacements = array('{logo_url}' => esc_url(self::email_logo_url()), '{name}' => esc_html($name), '{email}' => esc_html($email), '{phone}' => esc_html($phone), '{enquiry_for}' => esc_html($enquiry_for), '{clinic}' => esc_html($clinic ?: '—'), '{treatment}' => esc_html($treatment ?: '—'), '{date}' => esc_html($date ?: '—'), '{investment}' => esc_html($investment ?: '—'), '{background}' => esc_html($background ?: '—'),  '{city}' => esc_html($city ?: '—'),  '{message}' => nl2br(esc_html($message ?: '—')));
                 $subject = strtr(self::email_subject_for($enquiry_for), array('{name}' => $name, '{enquiry_for}' => $enquiry_for));
                 $body = strtr(self::email_template_for($enquiry_for), $replacements);
@@ -737,6 +1004,8 @@ final class RenewPlus_Core
 RenewPlus_Core::init();
 register_activation_hook(__FILE__, function () {
     RenewPlus_Core::register_content();
-    flush_rewrite_rules(); });
+    flush_rewrite_rules();
+});
 register_deactivation_hook(__FILE__, function () {
-    flush_rewrite_rules(); });
+    flush_rewrite_rules();
+});

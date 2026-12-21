@@ -5,6 +5,8 @@
     ".hero h1", ".h-lg", ".h-md", ".next-step h2",
     ".pg-hero h1", ".pg-cta h2", ".ab-hero h1", ".ab-partner h2", ".bk-main h2", ".bp-title"
   ].join(",");
+  // Phones: skip the per-letter effect (hundreds of extra elements and animations) so headings paint right away.
+  if (window.matchMedia("(max-width:640px), (prefers-reduced-motion: reduce)").matches) return;
   const headings = [...document.querySelectorAll(SELECTOR)];
   if (!headings.length) return;
 
@@ -43,17 +45,25 @@
   }
 
   // Paint one continuous gradient across the heading (or each hero line) by offsetting every letter's background.
-  function paint(h) {
+  // Measure every letter first, then write: mixing reads and writes forces a layout for each letter.
+  function paint(h, writes) {
+    const out = writes || [];
     h.querySelectorAll(".ch").forEach(c => {
       const box = c.closest(".line") || h;
-      c.style.setProperty("--gw", box.offsetWidth + "px");
       // offsetLeft is relative to the nearest positioned ancestor: when that is the line/heading itself the offset is already box-relative
-      c.style.setProperty("--gx", -(c.offsetParent === box ? c.offsetLeft : c.offsetLeft - box.offsetLeft) + "px");
+      out.push([c, box.offsetWidth, -(c.offsetParent === box ? c.offsetLeft : c.offsetLeft - box.offsetLeft)]);
+    });
+    if (!writes) flush(out);
+  }
+  function flush(list) {
+    list.forEach(([c, gw, gx]) => {
+      c.style.setProperty("--gw", gw + "px");
+      c.style.setProperty("--gx", gx + "px");
     });
   }
 
   headings.forEach(split);
-  const paintAll = () => headings.forEach(paint);
+  const paintAll = () => { const list = []; headings.forEach(h => paint(h, list)); flush(list); };
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(paintAll);
   let t;
   window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(paintAll, 120); });

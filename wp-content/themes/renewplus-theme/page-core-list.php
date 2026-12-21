@@ -11,11 +11,11 @@ $eyebrow = get_post_meta(get_the_ID(), '_renewplus_listing_eyebrow', true);
         </div>
         <div class="inner">
             <nav class="crumbs"><a
-                    href="<?php echo esc_url(home_url('/')); ?>">Home</a><span>/</span><?php echo esc_html(get_the_title()); ?>
+                    href="<?php echo esc_url(home_url('/')); ?>">Home</a><span>/</span><?php echo renewplus_rich(get_the_title()); ?>
             </nav><?php if ($eyebrow): ?>
-                <p class="eyebrow"><?php echo esc_html($eyebrow); ?></p><?php endif; ?>
-            <h1><?php echo esc_html(get_the_title()); ?></h1><?php if (has_excerpt()): ?>
-                <p class="pg-hero-copy"><?php echo esc_html(get_the_excerpt()); ?></p><?php endif; ?>
+                <p class="eyebrow"><?php echo renewplus_rich($eyebrow); ?></p><?php endif; ?>
+            <h1><?php echo renewplus_rich(get_the_title()); ?></h1><?php if (has_excerpt()): ?>
+                <p class="pg-hero-copy"><?php echo renewplus_rich(get_the_excerpt()); ?></p><?php endif; ?>
         </div>
     </section>
     <section class="section pg-sec">

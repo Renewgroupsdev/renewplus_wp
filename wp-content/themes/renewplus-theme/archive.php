@@ -1,1 +1,18 @@
-<?php get_header(); ?><main style="max-width:var(--renewplus-content-width,1200px);margin:4rem auto;padding:0 1.25rem"><header><h1><?php the_archive_title(); ?></h1><?php the_archive_description(); ?></header><div class="renewplus-card-grid"><?php if(have_posts()):while(have_posts()):the_post(); ?><article <?php post_class('renewplus-card'); ?>><?php if(has_post_thumbnail())the_post_thumbnail('medium'); ?><h2><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2><p><?php the_excerpt(); ?></p></article><?php endwhile;the_posts_pagination();else: ?><p>No content has been published yet.</p><?php endif; ?></div></main><?php get_footer(); ?>
+<?php get_header(); ?>
+<main id="primary" class="site-main renewplus-archive">
+    <header class="renewplus-archive-head">
+        <h1><?php the_archive_title(); ?></h1>
+        <?php the_archive_description('<div class="renewplus-archive-desc">', '</div>'); ?>
+    </header>
+    <?php if (have_posts()) : ?>
+        <div class="renewplus-card-grid">
+            <?php while (have_posts()) : the_post();
+                get_template_part('template-parts/loop/card');
+            endwhile; ?>
+        </div>
+        <?php the_posts_pagination(); ?>
+    <?php else : ?>
+        <p><?php esc_html_e('No content has been published yet.', 'renewplus'); ?></p>
+    <?php endif; ?>
+</main>
+<?php get_footer(); ?>

@@ -1,9 +1,17 @@
 <?php get_header(); ?>
-<main id="primary" class="site-main" style="max-width:var(--renewplus-content-width,1200px);margin:4rem auto;padding:0 1.25rem">
-<?php if (have_posts()) : while (have_posts()) : the_post(); ?>
-<article <?php post_class(); ?>><h1><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h1>
-<?php if (has_post_thumbnail()) the_post_thumbnail('large'); ?>
-<div><?php the_excerpt(); ?></div></article>
-<?php endwhile; the_posts_pagination(); else: ?><h1><?php esc_html_e('Nothing found','renewplus'); ?></h1><?php endif; ?>
+<main id="primary" class="site-main renewplus-archive">
+    <header class="renewplus-archive-head">
+        <h1><?php echo is_home() && !is_front_page() ? esc_html(single_post_title('', false)) : esc_html(get_bloginfo('name')); ?></h1>
+    </header>
+    <?php if (have_posts()) : ?>
+        <div class="renewplus-card-grid">
+            <?php while (have_posts()) : the_post();
+                get_template_part('template-parts/loop/card');
+            endwhile; ?>
+        </div>
+        <?php the_posts_pagination(); ?>
+    <?php else : ?>
+        <p><?php esc_html_e('Nothing found.', 'renewplus'); ?></p>
+    <?php endif; ?>
 </main>
 <?php get_footer(); ?>

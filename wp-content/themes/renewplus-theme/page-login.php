@@ -1,7 +1,8 @@
 <?php
 /* Template Name: Renew Plus Login */
 get_header(); get_template_part('template-parts/page/site-header');
-$redirect = isset($_GET['redirect_to']) ? esc_url_raw(wp_unslash($_GET['redirect_to'])) : admin_url();
+/* Only same-site redirect targets are accepted (blocks open redirects through ?redirect_to=). */
+$redirect = isset($_GET['redirect_to']) ? wp_validate_redirect(esc_url_raw(wp_unslash($_GET['redirect_to'])), admin_url()) : admin_url();
 $failed = isset($_GET['login']) && $_GET['login'] === 'failed';
 ?>
 <main class="page pg lg" data-theme="hair">

@@ -19,9 +19,9 @@ $ico = function ($n) {
     <div class="lc-hero-in">
       <nav class="crumbs" aria-label="Breadcrumb"><a
           href="<?php echo esc_url(home_url('/')); ?>">Home</a><span>/</span>Locations</nav>
-      <p class="eyebrow"><?php echo esc_html($eyebrow); ?></p>
+      <p class="eyebrow"><?php echo renewplus_rich($eyebrow); ?></p>
       <h1>Expert Care, <em>Closer to You</em></h1>
-      <p class="lc-hero-copy"><?php echo esc_html($copy); ?></p>
+      <p class="lc-hero-copy"><?php echo renewplus_rich($copy); ?></p>
       <ul class="lc-feats">
         <li><i><?php echo $ico('pin'); ?></i>Modern Clinics</li>
         <li><i><?php echo $ico('users'); ?></i>Expert Specialists</li>
@@ -30,8 +30,10 @@ $ico = function ($n) {
     </div>
     <p class="lc-badge" aria-hidden="true">Same Expertise<br>More Locations</p>
     <div class="lc-stats">
+      <?php //if (get_post_meta(get_the_ID(), '_renewplus_hide_location_count', true) !== '1'): ?>
       <div><i><?php echo $ico('pin'); ?></i><b
           data-count="<?php echo count($live); ?>"><?php echo count($live); ?></b><span>Locations</span></div>
+      <?php //endif; ?>
       <div><i><?php echo $ico('award'); ?></i><b
           data-count="<?php echo count($states); ?>"><?php echo count($states); ?></b><span>States</span></div>
       <div><i><?php echo $ico('users'); ?></i><b data-count="25" data-suffix="K+">25K+</b><span>Happy Clients</span>

@@ -55,10 +55,10 @@ if ($has_core && $on('Nearby clinics')) {
   <section class="pg-hero td-hero cl-hero">
     <div class="td-hero-bg" style="background-image:url('<?php echo esc_url($hero_img); ?>')" role="presentation"></div>
     <div class="inner td-hero-grid"><div>
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="<?php echo esc_url(home_url('/')); ?>">Home</a><span>/</span><a href="<?php echo esc_url(home_url('/clinics/')); ?>">Locations</a><span>/</span><?php echo esc_html($d['city']); ?></nav>
-      <p class="eyebrow"><?php echo esc_html($v('hero_eyebrow', 'COMING SOON')); ?></p>
-      <h1><?php echo esc_html($v('hero_title')); ?></h1>
-      <p class="pg-hero-copy"><?php echo esc_html($v('hero_text', 'Expert hair & skin care is coming to ' . $d['city'] . '.')); ?></p>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="<?php echo esc_url(home_url('/')); ?>">Home</a><span>/</span><a href="<?php echo esc_url(home_url('/clinics/')); ?>">Locations</a><span>/</span><?php echo renewplus_rich($d['city']); ?></nav>
+      <p class="eyebrow"><?php echo renewplus_rich($v('hero_eyebrow', 'COMING SOON')); ?></p>
+      <h1><?php echo renewplus_rich($v('hero_title')); ?></h1>
+      <p class="pg-hero-copy"><?php echo renewplus_rich($v('hero_text', 'Expert hair & skin care is coming to ' . $d['city'] . '.')); ?></p>
       <div class="td-actions">
         <a class="btn btn-primary" href="<?php echo esc_url($book); ?>" data-book>Book Consultation <span>&rarr;</span></a>
         <?php if ($d['map'] && !$d['soon']) : ?><a class="btn btn-light" href="<?php echo esc_url($d['map']); ?>" target="_blank" rel="noopener">Get Directions</a><?php endif; ?>
@@ -69,21 +69,21 @@ if ($has_core && $on('Nearby clinics')) {
 
   <?php if ($on('Facts strip')) : ?>
   <section class="td-facts"><div class="inner td-facts-grid">
-    <div class="reveal"><small>Location</small><strong><?php echo esc_html($place); ?></strong></div>
-    <div class="reveal"><small>Opening Hours</small><strong><?php echo esc_html($d['soon'] ? 'Opening soon' : $d['hours']); ?></strong></div>
-    <div class="reveal"><small>Call Us</small><strong><a href="<?php echo esc_attr($tel); ?>"><?php echo esc_html($d['phone']); ?></a></strong></div>
-    <div class="reveal"><small>State</small><strong><?php echo esc_html($d['state'] ?: 'India'); ?></strong></div>
+    <div class="reveal"><small>Location</small><strong><?php echo renewplus_rich($place); ?></strong></div>
+    <div class="reveal"><small>Opening Hours</small><strong><?php echo renewplus_rich($d['soon'] ? 'Opening soon' : $d['hours']); ?></strong></div>
+    <div class="reveal"><small>Call Us</small><strong><a href="<?php echo esc_attr($tel); ?>"><?php echo renewplus_rich($d['phone']); ?></a></strong></div>
+    <div class="reveal"><small>State</small><strong><?php echo renewplus_rich($d['state'] ?: 'India'); ?></strong></div>
   </div></section>
   <?php endif; ?>
 
   <?php if ($on('Welcome')) : $points = $lines($v('intro_points')); ?>
   <section class="section pg-sec td-intro"><div class="inner td-intro-grid">
     <div class="reveal">
-      <p class="eyebrow"><?php echo esc_html($v('intro_eyebrow')); ?></p>
-      <h2 class="h-md"><?php echo esc_html($v('intro_heading')); ?></h2>
+      <p class="eyebrow"><?php echo renewplus_rich($v('intro_eyebrow')); ?></p>
+      <h2 class="h-md"><?php echo renewplus_rich($v('intro_heading')); ?></h2>
       <?php echo $intro_html; ?>
-      <?php if ($points) : ?><ul class="td-benefits td-benefits--list cl-points"><?php foreach ($points as $pt) : ?><li><?php echo $ico('check'); ?><span><?php echo esc_html($pt); ?></span></li><?php endforeach; ?></ul><?php endif; ?>
-      <a class="btn btn-primary" href="<?php echo esc_url($book); ?>" data-book><?php echo esc_html($v('intro_button')); ?> <span>&rarr;</span></a>
+      <?php if ($points) : ?><ul class="td-benefits td-benefits--list cl-points"><?php foreach ($points as $pt) : ?><li><?php echo $ico('check'); ?><span><?php echo renewplus_rich($pt); ?></span></li><?php endforeach; ?></ul><?php endif; ?>
+      <a class="btn btn-primary" href="<?php echo esc_url($book); ?>" data-book><?php echo renewplus_rich($v('intro_button')); ?> <span>&rarr;</span></a>
     </div>
     <figure class="td-photo reveal"><img src="<?php echo esc_url($intro_img); ?>" alt="Renew Plus clinic in <?php echo esc_attr($d['city']); ?>" loading="lazy"></figure>
   </div></section>
@@ -91,19 +91,19 @@ if ($has_core && $on('Nearby clinics')) {
 
   <?php if ($on('Visit us')) : $note = $v('visit_note'); ?>
   <section class="section pg-alt cl-visit" id="visit"><div class="inner">
-    <div class="center-heading reveal"><p class="eyebrow"><?php echo esc_html($v('visit_eyebrow')); ?></p><h2 class="h-md"><?php echo esc_html($v('visit_heading')); ?></h2></div>
+    <div class="center-heading reveal"><p class="eyebrow"><?php echo renewplus_rich($v('visit_eyebrow')); ?></p><h2 class="h-md"><?php echo renewplus_rich($v('visit_heading')); ?></h2></div>
     <div class="cl-visit-grid<?php echo ($d['lat'] || $d['lng']) ? '' : ' cl-visit-grid--solo'; ?>">
       <?php if ($d['lat'] || $d['lng']) : ?>
         <div class="cl-map reveal" id="clMap" role="region" aria-label="Map showing the <?php echo esc_attr($d['city']); ?> clinic" data-lat="<?php echo esc_attr($d['lat']); ?>" data-lng="<?php echo esc_attr($d['lng']); ?>" data-name="<?php echo esc_attr($d['city']); ?>"></div>
       <?php endif; ?>
       <div class="cl-info reveal">
-        <h3>Renew+ <?php echo esc_html($d['city']); ?></h3>
+        <h3>Renew+ <?php echo renewplus_rich($d['city']); ?></h3>
         <ul>
-          <li><?php echo $ico('pin'); ?><div><b>Address</b><span><?php echo esc_html($d['addr'] ?: $place); ?></span></div></li>
-          <li><?php echo $ico('plan'); ?><div><b>Opening Hours</b><span><?php echo esc_html($d['soon'] ? 'Opening soon' : $v('visit_hours')); ?></span></div></li>
-          <li><?php echo $ico('support'); ?><div><b>Phone</b><span><a href="<?php echo esc_attr($tel); ?>"><?php echo esc_html($d['phone']); ?></a></span></div></li>
-          <?php if ($email) : ?><li><?php echo $ico('chat'); ?><div><b>Email</b><span><a href="mailto:<?php echo esc_attr($email); ?>"><?php echo esc_html($email); ?></a></span></div></li><?php endif; ?>
-          <?php if ($note) : ?><li><?php echo $ico('building'); ?><div><b>Good to know</b><span><?php echo nl2br(esc_html($note)); ?></span></div></li><?php endif; ?>
+          <li><?php echo $ico('pin'); ?><div><b>Address</b><span><?php echo renewplus_rich($d['addr'] ?: $place); ?></span></div></li>
+          <li><?php echo $ico('plan'); ?><div><b>Opening Hours</b><span><?php echo renewplus_rich($d['soon'] ? 'Opening soon' : $v('visit_hours')); ?></span></div></li>
+          <li><?php echo $ico('support'); ?><div><b>Phone</b><span><a href="<?php echo esc_attr($tel); ?>"><?php echo renewplus_rich($d['phone']); ?></a></span></div></li>
+          <?php if ($email) : ?><li><?php echo $ico('chat'); ?><div><b>Email</b><span><a href="mailto:<?php echo esc_attr($email); ?>"><?php echo renewplus_rich($email); ?></a></span></div></li><?php endif; ?>
+          <?php if ($note) : ?><li><?php echo $ico('building'); ?><div><b>Good to know</b><span><?php echo renewplus_rich($note, true); ?></span></div></li><?php endif; ?>
         </ul>
         <div class="cl-info-actions">
           <?php if ($d['map'] && !$d['soon']) : ?><a class="btn btn-primary" href="<?php echo esc_url($d['map']); ?>" target="_blank" rel="noopener">Get Directions <span>&rarr;</span></a><?php endif; ?>
@@ -116,12 +116,12 @@ if ($has_core && $on('Nearby clinics')) {
 
   <?php if ($on('Treatments') && array_filter($groups)) : ?>
   <section class="section pg-sec cl-treat"><div class="inner">
-    <div class="center-heading reveal"><p class="eyebrow"><?php echo esc_html($v('treat_eyebrow')); ?></p><h2 class="h-md"><?php echo esc_html($v('treat_heading')); ?></h2></div>
+    <div class="center-heading reveal"><p class="eyebrow"><?php echo renewplus_rich($v('treat_eyebrow')); ?></p><h2 class="h-md"><?php echo renewplus_rich($v('treat_heading')); ?></h2></div>
     <?php foreach ($groups as $label => $items) : if (!$items) continue; ?>
-      <h3 class="cl-sub reveal"><?php echo esc_html($label); ?></h3>
+      <h3 class="cl-sub reveal"><?php echo renewplus_rich($label); ?></h3>
       <div class="tr-grid tr-grid--sm"><?php foreach ($items as $item) : ?>
-        <article class="tr-card reveal"><a class="tr-photo" href="<?php echo esc_url($item['url']); ?>" tabindex="-1" aria-hidden="true"><?php if ($item['image']) : ?><img src="<?php echo esc_url($item['image']); ?>" alt="" loading="lazy"><?php endif; ?><?php if ($item['kind']) : ?><span class="tr-tag"><?php echo esc_html($item['kind']); ?></span><?php endif; ?></a>
-          <div class="tr-body"><?php echo $ico($item['icon']); ?><h3><a href="<?php echo esc_url($item['url']); ?>"><?php echo esc_html($item['title']); ?></a></h3><small><?php echo esc_html($item['short']); ?></small><p><?php echo esc_html($item['card']); ?></p><a class="text-link" href="<?php echo esc_url($item['url']); ?>">View treatment <span>&rarr;</span></a></div>
+        <article class="tr-card reveal"><a class="tr-photo" href="<?php echo esc_url($item['url']); ?>" tabindex="-1" aria-hidden="true"><?php if ($item['image']) : ?><img src="<?php echo esc_url($item['image']); ?>" alt="" loading="lazy"><?php endif; ?><?php if ($item['kind']) : ?><span class="tr-tag"><?php echo renewplus_rich($item['kind']); ?></span><?php endif; ?></a>
+          <div class="tr-body"><?php echo $ico($item['icon']); ?><h3><a href="<?php echo esc_url($item['url']); ?>"><?php echo renewplus_rich($item['title']); ?></a></h3><small><?php echo renewplus_rich($item['short']); ?></small><p><?php echo renewplus_rich($item['card']); ?></p><a class="text-link" href="<?php echo esc_url($item['url']); ?>">View treatment <span>&rarr;</span></a></div>
         </article>
       <?php endforeach; ?></div>
     <?php endforeach; ?>
@@ -130,12 +130,12 @@ if ($has_core && $on('Nearby clinics')) {
 
   <?php if ($nearby) : ?>
   <section class="section pg-alt cl-near"><div class="inner">
-    <div class="center-heading reveal"><p class="eyebrow"><?php echo esc_html($v('near_eyebrow')); ?></p><h2 class="h-md"><?php echo esc_html($v('near_heading')); ?></h2></div>
+    <div class="center-heading reveal"><p class="eyebrow"><?php echo renewplus_rich($v('near_eyebrow')); ?></p><h2 class="h-md"><?php echo renewplus_rich($v('near_heading')); ?></h2></div>
     <div class="cl-near-grid"><?php foreach ($nearby as $o) : $img = ($o['img'] && !$o['icon']) ? $o['img'] : ''; ?>
       <a class="cl-near-card reveal" href="<?php echo esc_url($o['url']); ?>">
         <span class="cl-near-photo"><?php if ($img) : ?><img src="<?php echo esc_url($img); ?>" alt="" loading="lazy"><?php endif; ?></span>
-        <span class="cl-near-body"><b><?php echo esc_html($o['city']); ?></b><small><?php echo esc_html($o['area'] ? $o['area'] . ', ' . $o['state'] : $o['state']); ?></small>
-          <?php if ($o['km'] < 99999) : ?><em><?php echo esc_html(number_format_i18n($o['km'])); ?> km away</em><?php endif; ?>
+        <span class="cl-near-body"><b><?php echo renewplus_rich($o['city']); ?></b><small><?php echo renewplus_rich($o['area'] ? $o['area'] . ', ' . $o['state'] : $o['state']); ?></small>
+          <?php if ($o['km'] < 99999) : ?><em><?php echo renewplus_rich(number_format_i18n($o['km'])); ?> km away</em><?php endif; ?>
           <span class="text-link">View clinic <span>&rarr;</span></span></span>
       </a>
     <?php endforeach; ?></div>

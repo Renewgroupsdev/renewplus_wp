@@ -6,11 +6,11 @@
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
-RewriteBase /renew_plus_wp/
+RewriteBase /renewplus_wp/
 RewriteRule ^index\.php$ - [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule . /renew_plus_wp/index.php [L]
+RewriteRule . /renewplus_wp/index.php [L]
 </IfModule>
 
 # END WordPress

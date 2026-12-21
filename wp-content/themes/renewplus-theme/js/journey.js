@@ -72,10 +72,14 @@
   let idx = 0, from = pts[0], to = pts[0], t0 = 0, phase = "dwell", visible = false, wait = DWELL;
   setX(pts[0]);
 
-  let last = performance.now();
-  (function tick(now) {
+  // The animation frame loop only runs while the line is on screen on a desktop-size viewport (not on phones, not off-screen).
+  let last = performance.now(), raf = 0;
+  const run = () => { if (!raf && visible && desktop.matches) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  function tick(now) {
+    raf = 0;
+    if (!(visible && desktop.matches)) return;
     const dt = Math.min(now - last, 80); last = now;
-    if (visible && desktop.matches) {
+    {
       t0 += dt;
       if (phase === "dwell" && t0 >= wait) {
         if (idx >= pts.length - 1) { line.classList.remove("is-done"); idx = 0; setX(pts[0]); phase = "dwell"; wait = DWELL; }
@@ -91,8 +95,9 @@
         if (k >= 1) { phase = "dwell"; t0 = 0; wait = DWELL; }
       }
     }
-    requestAnimationFrame(tick);
-  })(last);
+    raf = requestAnimationFrame(tick);
+  }
 
-  new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; }), { threshold: .3 }).observe(line);
+  new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; run(); }), { threshold: .3 }).observe(line);
+  if (desktop.addEventListener) desktop.addEventListener("change", run);
 })();
