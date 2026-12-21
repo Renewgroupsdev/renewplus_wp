@@ -836,6 +836,26 @@ final class RenewPlus_Core
         set_transient($key, $count + 1, 10 * MINUTE_IN_SECONDS);
         return true;
     }
+    /**
+     * Person's name: 2-60 characters, letters (any language) plus spaces, dots, apostrophes and hyphens. No digits or symbols.
+     */
+    private static function is_valid_name($name)
+    {
+        $name = trim($name);
+        return mb_strlen($name) >= 2 && mb_strlen($name) <= 60 && (bool) preg_match('/^\p{L}[\p{L}\p{M}\s.\'’-]*$/u', $name);
+    }
+    /**
+     * Indian mobile number: optional +91 / 91 / 0 prefix, then 10 digits starting with 6-9. Only digits, +, (), -
+     * and spaces are allowed, and a number made of one repeated digit (9999999999) is rejected.
+     */
+    private static function is_valid_phone($phone)
+    {
+        if (!preg_match('/^[0-9+()\-\s]+$/', $phone)) return false;
+        $digits = preg_replace('/\D/', '', $phone);
+        if (strlen($digits) === 12 && strpos($digits, '91') === 0) $digits = substr($digits, 2);
+        elseif (strlen($digits) === 11 && $digits[0] === '0') $digits = substr($digits, 1);
+        return (bool) preg_match('/^[6-9]\d{9}$/', $digits) && !preg_match('/^(\d)\1{9}$/', $digits);
+    }
     public static function submit_enquiry_ajax()
     {
         if (!isset($_POST['renewplus_form_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['renewplus_form_nonce'])), 'renewplus_submit_enquiry'))
@@ -860,6 +880,10 @@ final class RenewPlus_Core
         $background = sanitize_text_field(wp_unslash($_POST['background'] ?? ''));
         if ($enquiry_for === 'Partner')
             $message .= ($message ? "\n\n" : '') . 'Proposed city: ' . ($city ?: '—') . "\nInvestment capacity: " . ($investment ?: '—') . "\nBackground: " . ($background ?: '—');
+        if (!self::is_valid_name($name))
+            wp_send_json_error(array('message' => 'Please enter a valid name (letters only).'), 422);
+        if ($phone !== '' && !self::is_valid_phone($phone))
+            wp_send_json_error(array('message' => 'Please enter a valid phone number.'), 422);
         if (!$name || !is_email($email) || empty($_POST['consent']) || ($enquiry_for === 'Partner' && !$city))
             wp_send_json_error(array('message' => 'Please complete the required fields.'), 422);
         $to = get_option('renewplus_enquiry_recipient', get_option('admin_email'));
@@ -937,7 +961,7 @@ final class RenewPlus_Core
         //     $city = sanitize_text_field(wp_unslash($_POST['city'] ?? ''));
         //     $investment = sanitize_text_field(wp_unslash($_POST['investment'] ?? ''));
         //     $background = sanitize_text_field(wp_unslash($_POST['background'] ?? ''));
-        if (!$name || !is_email($email) || empty($_POST['consent']) || ($enquiry_for === 'Partner' && !$city))
+        if (!$name || !self::is_valid_name($name) || ($phone !== '' && !self::is_valid_phone($phone)) || !is_email($email) || empty($_POST['consent']) || ($enquiry_for === 'Partner' && !$city))
             wp_safe_redirect(add_query_arg('enquiry', 'invalid', $redirect));
         else {
             $id = wp_insert_post(array('post_type' => 'renewplus_enquiry', 'post_status' => 'private', 'post_title' => 'Enquiry — ' . $name . ' — ' . current_time('Y-m-d H:i'), 'post_content' => $message, 'meta_input' => array('_renewplus_enquiry-type' => $form, '_renewplus_email' => $email, '_renewplus_phone' => $phone, '_renewplus_status' => 'new', '_renewplus_consent' => 'yes')), true);

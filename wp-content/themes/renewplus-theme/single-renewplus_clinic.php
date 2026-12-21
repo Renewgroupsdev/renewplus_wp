@@ -128,6 +128,13 @@ if ($has_core && $on('Nearby clinics')) {
   </div></section>
   <?php endif; ?>
 
+  <?php $cl_links = function_exists('renewplus_clinic_treatment_links') ? renewplus_clinic_treatment_links($id) : array(); if ($cl_links) : ?>
+  <section class="section pg-sec cl-treat-links"><div class="inner">
+    <div class="center-heading reveal"><p class="eyebrow">TREATMENTS IN <?php echo esc_html(strtoupper($d['city'])); ?></p><h2 class="h-md">All treatments at Renew+ <?php echo esc_html($d['city']); ?></h2></div>
+    <ul class="cl-links"><?php foreach ($cl_links as $l) : ?><li><a href="<?php echo esc_url($l['url']); ?>"><?php echo esc_html($l['title']); ?> in <?php echo esc_html($d['city']); ?></a></li><?php endforeach; ?></ul>
+  </div></section>
+  <?php endif; ?>
+
   <?php if ($nearby) : ?>
   <section class="section pg-alt cl-near"><div class="inner">
     <div class="center-heading reveal"><p class="eyebrow"><?php echo renewplus_rich($v('near_eyebrow')); ?></p><h2 class="h-md"><?php echo renewplus_rich($v('near_heading')); ?></h2></div>

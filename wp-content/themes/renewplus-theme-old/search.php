@@ -1,1 +1,0 @@
-<?php get_header(); ?><main style="max-width:1200px;margin:4rem auto;padding:1rem"><h1>Search results</h1><?php get_template_part('index'); ?></main><?php get_footer(); ?>
