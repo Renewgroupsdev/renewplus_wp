@@ -63,7 +63,7 @@ function renewplus_setup()
 }
 add_action('after_setup_theme', 'renewplus_setup');
 
-foreach (array('enqueue', 'admin-post-meta', 'admin-service-page', 'about-awards', 'cta-band', 'login', 'theme-misc', 'admin-cache', 'tracking', 'admin-link-guide', 'llms') as $renewplus_inc) {
+foreach (array('enqueue', 'admin-post-meta', 'admin-service-page', 'about-awards', 'cta-band', 'login', 'theme-misc', 'admin-cache', 'tracking', 'admin-link-guide', 'llms', 'clinic-sitemap') as $renewplus_inc) {
     require_once get_template_directory() . '/inc/' . $renewplus_inc . '.php';
 }
 unset($renewplus_inc);

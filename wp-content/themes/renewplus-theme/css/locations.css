@@ -1457,3 +1457,7 @@
     border-radius: 0 48px 0 48px
   }
 }
+/* Clinic page: links to this clinic's treatment pages */
+.cl-links{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 24px}
+.cl-links a{display:block;padding:10px 0;border-bottom:1px solid #dbe6ee;color:var(--navy);font-weight:600;text-decoration:none}
+.cl-links a:hover{color:var(--green,#1a9a57)}

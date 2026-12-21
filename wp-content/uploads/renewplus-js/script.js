@@ -603,3 +603,53 @@ hero.style.setProperty("--my", 0);
 });
 }
 })();
+(function phoneFields() {
+const css = document.createElement("style");
+css.textContent =
+".bk-phone-error{display:block;color:#d64545;font-size:12px;font-weight:600;line-height:1.3;margin-top:2px}.bk-phone-error[hidden]{display:none}";
+document.head.appendChild(css);
+const MSG = "Enter a valid 10-digit mobile number (e.g. 90800 86365 or +91 90800 86365).";
+const isValid = (v) => {
+if (!/^[0-9+()\-\s]+$/.test(v)) return false;
+let d = v.replace(/\D/g, "");
+if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
+else if (d.length === 11 && d[0] === "0") d = d.slice(1);
+return /^[6-9]\d{9}$/.test(d) && !/^(\d)\1{9}$/.test(d);
+};
+document.querySelectorAll('input[name="phone"]').forEach((input) => {
+const holder = input.closest(".bk-field") || input.parentElement;
+const note = document.createElement("small");
+note.className = "bk-phone-error";
+note.setAttribute("role", "alert");
+note.hidden = true;
+note.textContent = MSG;
+input.insertAdjacentElement("afterend", note);
+const check = (showError) => {
+const v = input.value.trim();
+const ok = v === "" || isValid(v);
+input.setCustomValidity(ok ? "" : MSG);
+if (showError) {
+note.hidden = ok;
+holder.classList.toggle("invalid", !ok);
+}
+return ok;
+};
+input.setAttribute("inputmode", "tel");
+input.setAttribute("maxlength", "16");
+input.addEventListener("beforeinput", (e) => {
+if (e.data && /[^0-9+()\-\s]/.test(e.data)) e.preventDefault();
+});
+input.addEventListener("input", () => {
+const clean = input.value.replace(/[^0-9+()\-\s]/g, "");
+if (clean !== input.value) input.value = clean;
+check(!note.hidden);
+});
+input.addEventListener("blur", () => check(true));
+input.form?.addEventListener("submit", () => check(true), true);
+input.form?.addEventListener("reset", () => {
+note.hidden = true;
+input.setCustomValidity("");
+});
+check(false);
+});
+})();
