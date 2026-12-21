@@ -249,8 +249,12 @@ body.page {
 .hero-content {
   position: absolute;
   left: calc(var(--p)*44);
+  /* top: calc(var(--p)*54); */
   top: calc(var(--p)*106);
   z-index: 2
+}
+.s-both .hero-content {
+  top: calc(var(--p)*54);
 }
 
 .eyebrow {
@@ -268,6 +272,9 @@ body.page {
   line-height: calc(var(--p)*50);
   letter-spacing: 0;
   color: #2557b3
+}
+.hero .s-both h1 {
+  font-size: calc(var(--p)*40);
 }
 
 .hero h1 em {
@@ -574,7 +581,9 @@ body.page {
 .center-heading p {
   font-size: calc(var(--p)*8.3);
   color: var(--muted);
-  margin-top: calc(var(--p)*9)
+  margin-top: calc(var(--p)*9);
+  padding-left: calc(var(--p) * 25);
+  padding-right: calc(var(--p) * 30)
 }
 
 .journey-line {
@@ -761,19 +770,19 @@ body.page {
 }
 
 .before-after {
-  background-image: url("../assets/results/result-hair.jpg")
+  background-image: url("../assets/results/result-hair.webp")
 }
 
 .before-after.alt {
-  background-image: url("../assets/results/result-prp.jpg")
+  background-image: url("../assets/results/result-prp.webp")
 }
 
 .before-after.skin {
-  background-image: url("../assets/results/result-acne.jpg")
+  background-image: url("../assets/results/result-acne.webp")
 }
 
 .before-after.skin2 {
-  background-image: url("../assets/results/result-skin.jpg")
+  background-image: url("../assets/results/result-skin.webp")
 }
 
 .result-card h3 {
@@ -2779,7 +2788,7 @@ body.page {
   display: grid;
   place-items: center;
   background: radial-gradient(circle at 50% 40%, #fff, #e9f5fa);
-  transition: opacity .6s ease, visibility .6s;
+  transition: opacity .3s ease, visibility .3s;
   animation: loaderFallback .01s linear 7s forwards
 }
 

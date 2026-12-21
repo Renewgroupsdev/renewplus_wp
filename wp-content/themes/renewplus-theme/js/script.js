@@ -13,16 +13,16 @@ const reduceMotion = window.matchMedia(
   function finish() {
     if (done) return;
     done = true;
-    const wait = Math.max(0, 700 - (performance.now() - started)); // show the loader for at least 0.7s
+    const wait = Math.max(0, 150 - (performance.now() - started)); // brief loader only: a long one delays the first paint (LCP)
     setTimeout(() => {
       loader.classList.add("is-done");
       root.classList.remove("is-loading");
-      setTimeout(() => loader.remove(), 700);
+      setTimeout(() => loader.remove(), 400);
     }, wait);
   }
-  if (document.readyState === "complete") finish();
-  else window.addEventListener("load", finish);
-  setTimeout(finish, 6000); // never block the page if an image is slow
+  if (document.readyState !== "loading") finish();
+  else document.addEventListener("DOMContentLoaded", finish);
+  setTimeout(finish, 3000); // never block the page if an image is slow
   window.addEventListener("pageshow", (e) => {
     if (e.persisted) finish();
   });
@@ -452,7 +452,7 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
     tabs.forEach((t) => {
       const on = t.dataset.filter === cat;
       t.classList.toggle("active", on);
-      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.setAttribute("aria-pressed", on ? "true" : "false");
     });
     let i = 0;
     cards.forEach((card) => {

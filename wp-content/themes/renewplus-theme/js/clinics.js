@@ -19,6 +19,8 @@
   if (window.L && document.getElementById("lcMap") && places.length) {
     map = L.map("lcMap", { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 17, attribution: "Tiles &copy; Esri" }).addTo(map);
+    // the map stretches to the list's height, so redraw tiles whenever its box changes size
+    if (window.ResizeObserver) new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById("lcMap"));
     places.forEach(p => {
       const icon = L.divIcon({
         className: "lc-mk-wrap",
@@ -51,13 +53,22 @@
       const m = markers[c.dataset.slug];
       if (m && map) { if (ok) m.addTo(map); else map.removeLayer(m); }
     });
-    const soon = markers.thenkasi;
-    if (soon && map) { if (state !== "Karnataka" && state !== "Puducherry" && !q) soon.addTo(map); else map.removeLayer(soon); }
+    if (map) places.filter(p => p.soon).forEach(p => {
+      const soon = markers[p.slug];
+      if (!soon) return;
+      const ps = (p.state || "").toLowerCase();
+      const showSoon = !q && (state === "All" || ps === state.toLowerCase());
+      if (showSoon) soon.addTo(map); else map.removeLayer(soon);
+    });
     pills.forEach(b => {
       const on = b.dataset.filter === state;
       b.classList.toggle("is-active", on);
       b.setAttribute("aria-selected", on);
     });
+    if (renewplusData.hideLocationCount) {
+      // Hide location count
+      count.hidden = true;
+    }
     count.textContent = matches ? "Showing " + matches + (matches === 1 ? " location" : " locations") + (state === "All" ? "" : " in " + state) : "";
     empty.hidden = matches !== 0;
     more.parentElement.hidden = filtering || expanded || cards.length <= FIRST;

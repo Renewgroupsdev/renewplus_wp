@@ -131,3 +131,110 @@ function renewplus_css_url($file) {
     }
     return $upload['baseurl'] . '/renewplus-css/' . $file . '?v=' . $stamp;
 }
+
+
+/**
+ * Decorative theme-asset image (e.g. a leaf): lazy-loaded, async-decoded, with width/height (avoids layout shift).
+ * Empty $alt marks it as decorative. Dimensions come from the local file; the Media Library copy is used for the URL.
+ */
+function renewplus_asset_img($rel, $class = '', $alt = '')
+{
+    static $sizes = array();
+    $rel = ltrim((string) $rel, '/');
+    if (!isset($sizes[$rel])) {
+        $file = get_template_directory() . '/assets/' . $rel;
+        $info = file_exists($file) ? @getimagesize($file) : false;
+        $sizes[$rel] = $info ? ' width="' . (int) $info[0] . '" height="' . (int) $info[1] . '"' : '';
+    }
+    return '<img' . ($class !== '' ? ' class="' . esc_attr($class) . '"' : '')
+        . ' src="' . esc_url(renewplus_asset_url($rel)) . '" alt="' . esc_attr($alt) . '"'
+        . $sizes[$rel] . ' loading="lazy" decoding="async">';
+}
+
+/**
+ * Safe JS minifier (no renaming): strips comments and indentation, drops blank lines. Strings, template literals and
+ * regex literals are copied untouched and line breaks stay, so automatic semicolon insertion keeps working.
+ */
+function renewplus_minify_js($js)
+{
+    $out = '';
+    $n = strlen($js);
+    $last = '';   // last significant (non-space) character written
+    $word = '';   // last identifier written, to tell "return /re/" from "a / b"
+    for ($i = 0; $i < $n; $i++) {
+        $c = $js[$i];
+        $d = $i + 1 < $n ? $js[$i + 1] : '';
+        if ($c === '"' || $c === "'" || $c === '`') {
+            $j = $i + 1;
+            while ($j < $n && $js[$j] !== $c) $j += ($js[$j] === '\\') ? 2 : 1;
+            $out .= substr($js, $i, $j - $i + 1);
+            $i = $j; $last = $c; $word = '';
+            continue;
+        }
+        if ($c === '/' && $d === '/') {
+            while ($i < $n && $js[$i] !== "\n") $i++;
+            $i--;
+            continue;
+        }
+        if ($c === '/' && $d === '*') {
+            $e = strpos($js, '*/', $i + 2);
+            $e = $e === false ? $n : $e + 2;
+            if ($js[$i + 2] === '!') $out .= substr($js, $i, $e - $i);
+            $i = $e - 1;
+            continue;
+        }
+        if ($c === '/' && ($last === '' || strpos('(,=:[!&|?{};+-*%<>~^', $last) !== false || in_array($word, array('return', 'typeof', 'case', 'in', 'of', 'delete', 'void', 'throw', 'else', 'do'), true))) {
+            $j = $i + 1; $class = false;
+            while ($j < $n && ($js[$j] !== '/' || $class) && $js[$j] !== "\n") {
+                if ($js[$j] === '\\') $j++;
+                elseif ($js[$j] === '[') $class = true;
+                elseif ($js[$j] === ']') $class = false;
+                $j++;
+            }
+            $out .= substr($js, $i, $j - $i + 1);
+            $i = $j; $last = '/'; $word = '';
+            continue;
+        }
+        if ($c === "\n" || $c === "\r") {
+            $out = rtrim($out, " \t");
+            if ($out !== '' && substr($out, -1) !== "\n") $out .= "\n";
+            continue;
+        }
+        if ($c === ' ' || $c === "\t") {
+            if ($out !== '' && substr($out, -1) !== "\n" && substr($out, -1) !== ' ') $out .= ' ';
+            continue;
+        }
+        $out .= $c;
+        $last = $c;
+        if (ctype_alnum($c) || $c === '_' || $c === '$') $word = (ctype_alnum($js[$i - 1] ?? '') || ($js[$i - 1] ?? '') === '_' ? $word : '') . $c; else $word = '';
+    }
+    return trim($out) . "\n";
+}
+
+/* Serve a minified copy of a theme script from uploads/renewplus-js (rebuilt when the source changes). */
+function renewplus_js_url($file)
+{
+    $src = get_template_directory() . '/js/' . $file;
+    if (!file_exists($src)) return false;
+    $plain = get_template_directory_uri() . '/js/' . $file;
+    $upload = wp_upload_dir();
+    if (!empty($upload['error'])) return $plain;
+    $target = $upload['basedir'] . '/renewplus-js/' . $file;
+    $stamp = filemtime($src) . '-min1';
+    $stamps = get_option('renewplus_js_stamps', array());
+    if (!file_exists($target) || ($stamps[$file] ?? '') !== $stamp) {
+        if (!wp_mkdir_p(dirname($target)) || file_put_contents($target, renewplus_minify_js(file_get_contents($src))) === false) return $plain;
+        $stamps[$file] = $stamp;
+        update_option('renewplus_js_stamps', $stamps);
+    }
+    return $upload['baseurl'] . '/renewplus-js/' . $file;
+}
+
+/* Generate the resized copies WordPress makes of uploads (thumbnail, medium, large…) as WebP: a 1024px PNG photo is ~800 KB, as WebP ~60 KB. Originals stay untouched. */
+add_filter('image_editor_output_format', function ($formats, $filename, $mime) {
+    if (in_array($mime, array('image/png', 'image/jpeg'), true)) $formats[$mime] = 'image/webp';
+    return $formats;
+}, 10, 3);
+add_filter('wp_editor_set_quality', function ($quality, $mime) {
+    return $mime === 'image/webp' ? 80 : $quality;
+}, 10, 2);

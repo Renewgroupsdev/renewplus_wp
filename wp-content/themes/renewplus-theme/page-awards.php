@@ -16,9 +16,9 @@ $ico = function ($n) { return '<svg class="ico"><use href="#i-' . $n . '" /></sv
   <div class="pg-hero-bg" style="background-image:url('<?php echo esc_url(renewplus_asset_url('clinics/clinic-chennai.jpg')); ?>')" role="presentation"></div>
   <div class="inner">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="<?php echo esc_url(home_url('/')); ?>">Home</a><span>/</span><a href="<?php echo esc_url(home_url('/about/')); ?>">About</a><span>/</span>Awards</nav>
-    <p class="eyebrow"><?php echo esc_html($eyebrow); ?></p>
+    <p class="eyebrow"><?php echo renewplus_rich($eyebrow); ?></p>
     <h1>Award-winning <em>excellence</em></h1>
-    <p class="pg-hero-copy"><?php echo esc_html($copy); ?></p>
+    <p class="pg-hero-copy"><?php echo renewplus_rich($copy); ?></p>
   </div>
 </section>
 <section class="section pg-sec">
@@ -26,7 +26,7 @@ $ico = function ($n) { return '<svg class="ico"><use href="#i-' . $n . '" /></sv
 <?php if (renewplus_awards_stats_enabled($page_id)): ?>
       <div class="ab-stats-grid aw-stats aw-stats--in reveal"><?php $stat_icons = array('award', 'users', 'pin', 'star'); for ($i = 1; $i <= 4; $i++):
           $stat = $split(renewplus_awards_stats_value($page_id, 'stat_' . $i)); $num = preg_match('/^(\d[\d,]*)(.*)$/', trim($stat[0]), $m) ? ' data-count="' . (int) str_replace(',', '', $m[1]) . '"' . ($m[2] !== '' ? ' data-suffix="' . esc_attr($m[2]) . '"' : '') : ''; ?>
-              <div><i class="ico-wrap" aria-hidden="true"><?php if ($stat_icons[$i - 1] === 'star') : ?><svg class="ico" viewBox="0 0 24 24"><path d="m12 3 2.75 5.58 6.16.9-4.46 4.35 1.05 6.14L12 17.08 6.5 19.97l1.05-6.14L3.1 9.48l6.16-.9Z"/></svg><?php else : ?><svg class="ico"><use href="#i-<?php echo esc_attr($stat_icons[$i - 1]); ?>"/></svg><?php endif; ?></i><strong<?php echo $num; ?>><?php echo esc_html($stat[0]); ?></strong><span><?php echo esc_html($stat[1]); ?></span></div>
+              <div><i class="ico-wrap" aria-hidden="true"><?php if ($stat_icons[$i - 1] === 'star') : ?><svg class="ico" viewBox="0 0 24 24"><path d="m12 3 2.75 5.58 6.16.9-4.46 4.35 1.05 6.14L12 17.08 6.5 19.97l1.05-6.14L3.1 9.48l6.16-.9Z"/></svg><?php else : ?><svg class="ico"><use href="#i-<?php echo esc_attr($stat_icons[$i - 1]); ?>"/></svg><?php endif; ?></i><strong<?php echo $num; ?>><?php echo renewplus_rich($stat[0]); ?></strong><span><?php echo renewplus_rich($stat[1]); ?></span></div>
           <?php endfor; ?>
       </div>
   <?php endif; ?>

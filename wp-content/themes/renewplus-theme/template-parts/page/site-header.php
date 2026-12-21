@@ -1,5 +1,5 @@
 <?php if (!defined('ABSPATH')) { exit; } ?>
-<div class="loader" id="loader" aria-hidden="true"><div class="loader-box"><img src="<?php echo esc_url(renewplus_asset_url('brand/logo-3d.png')); ?>" alt=""><span class="loader-ring"></span></div></div>
+<div class="loader" id="loader" aria-hidden="true"><div class="loader-box"><img src="<?php echo esc_url(renewplus_asset_url('brand/logo-3d.webp')); ?>" alt=""><span class="loader-ring"></span></div></div>
 <?php get_template_part('template-parts/home/sprite'); ?>
 <header class="site-header" id="top"><div class="nav-wrap">
   <a class="brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="Renew Plus home"><img src="<?php echo esc_url(renewplus_asset_url('brand/logo-renew.png')); ?>" alt="Renew Plus Hair and Skin Care logo"></a>

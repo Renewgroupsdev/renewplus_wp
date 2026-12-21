@@ -140,3 +140,19 @@ add_action('save_post_renewplus_clinic', function ($post_id) {
     $ids = isset($_POST['_rp_clinic_treatments']) ? array_map('absint', (array) wp_unslash($_POST['_rp_clinic_treatments'])) : array();
     update_post_meta($post_id, '_rp_clinic_treatments', implode(',', array_filter($ids)));
 });
+
+/* ---------- Our Clinics listing page (page-clinics.php): hero stat toggles ---------- */
+add_action('add_meta_boxes_page', function ($post) {
+    if (get_page_template_slug($post) !== 'page-clinics.php') return;
+    add_meta_box('renewplus_clinics_listing', 'Clinics Page Options', function ($post) {
+        wp_nonce_field('renewplus_clinics_listing', 'renewplus_clinics_listing_nonce');
+        $hidden = get_post_meta($post->ID, '_renewplus_hide_location_count', true) === '1';
+        echo '<p><label><input type="checkbox" name="renewplus_show_location_count" value="1" ' . checked(!$hidden, true, false) . '> Show locations count in the banner stats</label></p>';
+    }, 'page', 'side', 'default');
+});
+
+add_action('save_post_page', function ($post_id) {
+    if (!isset($_POST['renewplus_clinics_listing_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['renewplus_clinics_listing_nonce'])), 'renewplus_clinics_listing')) return;
+    if ((defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) || wp_is_post_revision($post_id) || !current_user_can('edit_post', $post_id)) return;
+    update_post_meta($post_id, '_renewplus_hide_location_count', empty($_POST['renewplus_show_location_count']) ? '1' : '');
+});
